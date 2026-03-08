@@ -77,7 +77,7 @@ interface Props {
   onFilterChange: (filter: string | null) => void;
 }
 
-export default function ExecutiveSummaryStrip({ metrics, activeFilter, onFilterChange }: Props) {
+export default function ExecutiveSummaryStrip({ metrics = [], activeFilter, onFilterChange }: Props) {
   const [collapsed, setCollapsed] = useState(false);
 
   return (
