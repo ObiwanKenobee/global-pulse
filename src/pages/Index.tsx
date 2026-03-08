@@ -3,6 +3,7 @@ import { type Region } from '@/lib/mock-data';
 import { useSimulation, type TimeRange } from '@/hooks/use-simulation';
 import { useSwipe } from '@/hooks/use-swipe';
 import { useTheme } from '@/hooks/use-theme';
+import { useSettings } from '@/hooks/use-settings';
 import TopCommandBar from '@/components/dashboard/TopCommandBar';
 import ExecutiveSummaryStrip from '@/components/dashboard/ExecutiveSummaryStrip';
 import WorldMapCanvas from '@/components/dashboard/WorldMapCanvas';
