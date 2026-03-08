@@ -105,11 +105,11 @@
     --input: 210 14% 86%;
     --ring: 185 70% 38%;
 
-    /* Severity tokens - slightly adjusted for light */
-    --severity-stable: 145 55% 36%;
-    --severity-watch: 45 85% 45%;
-    --severity-elevated: 25 85% 45%;
-    --severity-critical: 0 75% 48%;
+    /* Severity tokens — punchy on light backgrounds, WCAG AA on white */
+    --severity-stable: 152 60% 32%;
+    --severity-watch: 38 90% 40%;
+    --severity-elevated: 22 90% 42%;
+    --severity-critical: 0 80% 44%;
 
     /* Surface elevation layers - light */
     --surface-0: 210 20% 96%;

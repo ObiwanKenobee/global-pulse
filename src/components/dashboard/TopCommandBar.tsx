@@ -102,10 +102,27 @@ export default function TopCommandBar({ timeRange, lastUpdated, onOpenSearch, on
         {/* Theme toggle */}
         <button
           onClick={onToggleTheme}
-          className="p-1.5 rounded-md hover:bg-surface-2 transition-colors text-muted-foreground hover:text-foreground"
+          className="relative p-1.5 rounded-md hover:bg-surface-2 transition-colors text-muted-foreground hover:text-foreground overflow-hidden w-8 h-8 flex items-center justify-center"
           title={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
         >
-          {theme === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+          <span
+            className="absolute inset-0 flex items-center justify-center transition-all duration-300 ease-out"
+            style={{
+              transform: theme === 'dark' ? 'rotate(0deg) scale(1)' : 'rotate(90deg) scale(0)',
+              opacity: theme === 'dark' ? 1 : 0,
+            }}
+          >
+            <Sun className="w-4 h-4" />
+          </span>
+          <span
+            className="absolute inset-0 flex items-center justify-center transition-all duration-300 ease-out"
+            style={{
+              transform: theme === 'light' ? 'rotate(0deg) scale(1)' : 'rotate(-90deg) scale(0)',
+              opacity: theme === 'light' ? 1 : 0,
+            }}
+          >
+            <Moon className="w-4 h-4" />
+          </span>
         </button>
 
         {/* Notification bell */}
