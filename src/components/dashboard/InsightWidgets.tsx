@@ -1,4 +1,5 @@
 import { Activity, Zap, Heart, Droplets } from 'lucide-react';
+import CorrelationMatrix from './CorrelationMatrix';
 
 interface TrendData {
   label: string;
@@ -19,7 +20,6 @@ function MiniTrendChart({ series }: { series: TrendData[] }) {
 
   return (
     <svg viewBox={`0 0 ${w} ${h}`} className="w-full h-[100px]">
-      {/* Horizontal grid lines */}
       {[0, 25, 50, 75, 100].map(v => {
         const y = h - (v / 100) * h;
         return (
@@ -29,19 +29,10 @@ function MiniTrendChart({ series }: { series: TrendData[] }) {
           </g>
         );
       })}
-
       {series.map(s => {
         const points = s.data.map((v, i) => `${(i / (s.data.length - 1)) * w},${h - (v / 100) * h}`).join(' ');
         return (
-          <polyline
-            key={s.label}
-            points={points}
-            fill="none"
-            stroke={s.color}
-            strokeWidth="1.5"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
+          <polyline key={s.label} points={points} fill="none" stroke={s.color} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
         );
       })}
     </svg>
@@ -64,7 +55,7 @@ const statusColors: Record<string, string> = {
 
 export default function InsightWidgets() {
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-3 gap-3 p-4 bg-surface-0 border-t border-border shrink-0">
+    <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-3 p-4 bg-surface-0 border-t border-border shrink-0">
       {/* Trend Chart */}
       <div className="bg-surface-1 border border-border rounded-lg p-4">
         <div className="flex items-center justify-between mb-3">
@@ -80,6 +71,9 @@ export default function InsightWidgets() {
           ))}
         </div>
       </div>
+
+      {/* Correlation Matrix */}
+      <CorrelationMatrix />
 
       {/* Infrastructure Status Grid */}
       <div className="bg-surface-1 border border-border rounded-lg p-4">
