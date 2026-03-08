@@ -24,8 +24,8 @@ function MiniTrendChart({ series }: { series: TrendData[] }) {
         const y = h - (v / 100) * h;
         return (
           <g key={v}>
-            <line x1={0} y1={y} x2={w} y2={y} stroke="hsl(220, 15%, 14%)" strokeWidth="0.5" />
-            <text x={2} y={y - 2} fill="hsl(215, 15%, 30%)" fontSize="7" fontFamily="JetBrains Mono">{v}</text>
+            <line x1={0} y1={y} x2={w} y2={y} stroke="hsl(var(--map-grid))" strokeWidth="0.5" />
+            <text x={2} y={y - 2} fill="hsl(var(--map-lat-text))" fontSize="7" fontFamily="JetBrains Mono">{v}</text>
           </g>
         );
       })}

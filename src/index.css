@@ -57,6 +57,15 @@
     --glow-primary: 185 70% 45%;
     --glow-critical: 0 80% 55%;
 
+    /* Map colors */
+    --map-bg: 220 20% 7%;
+    --map-grid: 220 15% 12%;
+    --map-land: 220 16% 14%;
+    --map-land-stroke: 220 15% 20%;
+    --map-lat-line: 220 15% 14%;
+    --map-lat-text: 215 15% 30%;
+    --map-label: 210 20% 80%;
+
     --sidebar-background: 220 20% 5%;
     --sidebar-foreground: 210 20% 80%;
     --sidebar-primary: 185 70% 45%;
@@ -110,6 +119,15 @@
 
     --glow-primary: 185 70% 38%;
     --glow-critical: 0 75% 48%;
+
+    /* Map colors - light */
+    --map-bg: 210 15% 92%;
+    --map-grid: 210 12% 85%;
+    --map-land: 210 14% 82%;
+    --map-land-stroke: 210 12% 72%;
+    --map-lat-line: 210 12% 85%;
+    --map-lat-text: 215 10% 60%;
+    --map-label: 220 16% 25%;
 
     --sidebar-background: 210 18% 97%;
     --sidebar-foreground: 220 16% 30%;

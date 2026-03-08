@@ -9,10 +9,10 @@ function project(lat: number, lng: number, width: number, height: number): [numb
 }
 
 const severityColor: Record<string, string> = {
-  stable: 'hsl(145, 60%, 42%)',
-  watch: 'hsl(45, 90%, 52%)',
-  elevated: 'hsl(25, 90%, 52%)',
-  critical: 'hsl(0, 80%, 55%)',
+  stable: 'hsl(var(--severity-stable))',
+  watch: 'hsl(var(--severity-watch))',
+  elevated: 'hsl(var(--severity-elevated))',
+  critical: 'hsl(var(--severity-critical))',
 };
 
 const continents = `
@@ -24,7 +24,6 @@ M 460,42 L 480,38 L 500,35 L 520,38 L 540,42 L 555,48 L 565,55 L 570,62 L 575,70
 M 580,85 L 600,78 L 620,75 L 640,78 L 655,85 L 660,92 L 655,100 L 640,105 L 620,108 L 600,105 L 590,98 L 585,92 Z
 `;
 
-// Cross-filter category to signal mapping
 const filterToSignalCategory: Record<string, string[]> = {
   tension: [],
   flood: ['Flood Probability', 'Storm Surge Risk'],
@@ -53,12 +52,10 @@ export default function WorldMapCanvas({ selectedRegion, onSelectRegion, hotspot
     );
   };
 
-  // Determine which hotspots are highlighted by the active filter
   const highlightedIds = new Set<string>();
   if (activeFilter && filterToSignalCategory[activeFilter]) {
     const cats = filterToSignalCategory[activeFilter];
     if (cats.length === 0) {
-      // No specific category filter = highlight all
       hotspots.forEach(h => highlightedIds.add(h.id));
     } else {
       hotspots.forEach(h => {
@@ -75,10 +72,7 @@ export default function WorldMapCanvas({ selectedRegion, onSelectRegion, hotspot
     <div className="relative flex-1 bg-surface-0 overflow-hidden rounded-lg border border-border">
       {/* Map controls */}
       <div className="absolute top-3 left-3 z-20 flex flex-col gap-1.5">
-        <button
-          onClick={() => setShowLayerPanel(!showLayerPanel)}
-          className="w-8 h-8 flex items-center justify-center rounded-md bg-surface-2/90 backdrop-blur border border-border text-muted-foreground hover:text-foreground hover:bg-surface-3 transition-colors"
-        >
+        <button onClick={() => setShowLayerPanel(!showLayerPanel)} className="w-8 h-8 flex items-center justify-center rounded-md bg-surface-2/90 backdrop-blur border border-border text-muted-foreground hover:text-foreground hover:bg-surface-3 transition-colors">
           <Layers className="w-4 h-4" />
         </button>
         <button className="w-8 h-8 flex items-center justify-center rounded-md bg-surface-2/90 backdrop-blur border border-border text-muted-foreground hover:text-foreground hover:bg-surface-3 transition-colors">
@@ -99,12 +93,7 @@ export default function WorldMapCanvas({ selectedRegion, onSelectRegion, hotspot
           <div className="mt-2 flex flex-col gap-1.5">
             {systemOverlays.map(o => (
               <label key={o} className="flex items-center gap-2 text-xs cursor-pointer hover:text-foreground text-secondary-foreground">
-                <input
-                  type="checkbox"
-                  checked={activeOverlays.includes(o)}
-                  onChange={() => toggleOverlay(o)}
-                  className="w-3 h-3 rounded accent-primary"
-                />
+                <input type="checkbox" checked={activeOverlays.includes(o)} onChange={() => toggleOverlay(o)} className="w-3 h-3 rounded accent-primary" />
                 {o}
               </label>
             ))}
@@ -125,37 +114,26 @@ export default function WorldMapCanvas({ selectedRegion, onSelectRegion, hotspot
       <svg viewBox={`0 0 ${mapW} ${mapH}`} className="w-full h-full" style={{ minHeight: 250 }}>
         <defs>
           <pattern id="grid" width="36" height="40" patternUnits="userSpaceOnUse">
-            <path d="M 36 0 L 0 0 0 40" fill="none" stroke="hsl(220, 15%, 12%)" strokeWidth="0.5" />
+            <path d="M 36 0 L 0 0 0 40" fill="none" stroke="hsl(var(--map-grid))" strokeWidth="0.5" />
           </pattern>
-          <radialGradient id="hotspot-glow-critical" cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stopColor="hsl(0, 80%, 55%)" stopOpacity="0.3" />
-            <stop offset="100%" stopColor="hsl(0, 80%, 55%)" stopOpacity="0" />
-          </radialGradient>
-          <radialGradient id="hotspot-glow-elevated" cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stopColor="hsl(25, 90%, 52%)" stopOpacity="0.25" />
-            <stop offset="100%" stopColor="hsl(25, 90%, 52%)" stopOpacity="0" />
-          </radialGradient>
-          <radialGradient id="hotspot-glow-watch" cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stopColor="hsl(45, 90%, 52%)" stopOpacity="0.2" />
-            <stop offset="100%" stopColor="hsl(45, 90%, 52%)" stopOpacity="0" />
-          </radialGradient>
-          <radialGradient id="hotspot-glow-stable" cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stopColor="hsl(145, 60%, 42%)" stopOpacity="0.15" />
-            <stop offset="100%" stopColor="hsl(145, 60%, 42%)" stopOpacity="0" />
-          </radialGradient>
+          {(['critical', 'elevated', 'watch', 'stable'] as const).map(sev => (
+            <radialGradient key={sev} id={`hotspot-glow-${sev}`} cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stopColor={severityColor[sev]} stopOpacity={sev === 'critical' ? '0.3' : sev === 'elevated' ? '0.25' : sev === 'watch' ? '0.2' : '0.15'} />
+              <stop offset="100%" stopColor={severityColor[sev]} stopOpacity="0" />
+            </radialGradient>
+          ))}
         </defs>
 
-        <rect width={mapW} height={mapH} fill="hsl(220, 20%, 7%)" />
+        <rect width={mapW} height={mapH} fill="hsl(var(--map-bg))" />
         <rect width={mapW} height={mapH} fill="url(#grid)" />
-
-        <path d={continents} fill="hsl(220, 16%, 14%)" stroke="hsl(220, 15%, 20%)" strokeWidth="0.5" opacity="0.6" />
+        <path d={continents} fill="hsl(var(--map-land))" stroke="hsl(var(--map-land-stroke))" strokeWidth="0.5" opacity="0.6" />
 
         {[-60, -30, 0, 30, 60].map(lat => {
           const y = ((90 - lat) / 180) * mapH;
           return (
             <g key={lat}>
-              <line x1={0} y1={y} x2={mapW} y2={y} stroke="hsl(220, 15%, 14%)" strokeWidth="0.3" strokeDasharray="4,4" />
-              <text x={4} y={y - 3} fill="hsl(215, 15%, 30%)" fontSize="7" fontFamily="JetBrains Mono">{lat}°</text>
+              <line x1={0} y1={y} x2={mapW} y2={y} stroke="hsl(var(--map-lat-line))" strokeWidth="0.3" strokeDasharray="4,4" />
+              <text x={4} y={y - 3} fill="hsl(var(--map-lat-text))" fontSize="7" fontFamily="JetBrains Mono">{lat}°</text>
             </g>
           );
         })}
@@ -168,36 +146,15 @@ export default function WorldMapCanvas({ selectedRegion, onSelectRegion, hotspot
           const isDimmed = hasFilter && !highlightedIds.has(h.id);
 
           return (
-            <g
-              key={h.id}
-              className="cursor-pointer transition-opacity"
-              onClick={() => onSelectRegion(h)}
-              opacity={isDimmed ? 0.2 : 1}
-            >
+            <g key={h.id} className="cursor-pointer transition-opacity" onClick={() => onSelectRegion(h)} opacity={isDimmed ? 0.2 : 1}>
               <circle cx={x} cy={y} r={isSelected ? 28 : 22} fill={`url(#${glowId})`} />
-
               {(h.severity === 'critical' || h.severity === 'elevated') && !isDimmed && (
                 <circle cx={x} cy={y} r="6" fill="none" stroke={color} strokeWidth="1" opacity="0.6" className="animate-hotspot-pulse" />
               )}
-
-              <circle
-                cx={x} cy={y} r={isSelected ? 5 : 4}
-                fill={color}
-                stroke={isSelected ? 'hsl(210, 20%, 90%)' : 'none'}
-                strokeWidth={isSelected ? 1.5 : 0}
-              />
-
-              <text
-                x={x + 8} y={y + 3}
-                fill="hsl(210, 20%, 80%)"
-                fontSize="7"
-                fontFamily="Inter"
-                opacity={isSelected ? 1 : 0.7}
-                fontWeight={isSelected ? 600 : 400}
-              >
+              <circle cx={x} cy={y} r={isSelected ? 5 : 4} fill={color} stroke={isSelected ? 'hsl(var(--map-label))' : 'none'} strokeWidth={isSelected ? 1.5 : 0} />
+              <text x={x + 8} y={y + 3} fill="hsl(var(--map-label))" fontSize="7" fontFamily="Inter" opacity={isSelected ? 1 : 0.7} fontWeight={isSelected ? 600 : 400}>
                 {h.name}
               </text>
-
               <rect x={x + 8} y={y + 6} width={20} height={10} rx={3} fill={color} opacity={0.2} />
               <text x={x + 12} y={y + 13} fill={color} fontSize="6" fontFamily="JetBrains Mono" fontWeight="600">
                 {h.tensionScore}

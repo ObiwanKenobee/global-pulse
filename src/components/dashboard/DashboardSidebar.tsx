@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import { Globe, AlertTriangle, BarChart3, Settings, ChevronLeft, ChevronRight, Map } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
@@ -14,11 +13,11 @@ const navItems: { key: DashboardView; label: string; icon: typeof Globe }[] = [
 interface Props {
   activeView: DashboardView;
   onViewChange: (view: DashboardView) => void;
+  collapsed: boolean;
+  onToggleCollapse: () => void;
 }
 
-export default function DashboardSidebar({ activeView, onViewChange }: Props) {
-  const [collapsed, setCollapsed] = useState(true);
-
+export default function DashboardSidebar({ activeView, onViewChange, collapsed, onToggleCollapse }: Props) {
   return (
     <aside
       className={cn(
@@ -64,8 +63,9 @@ export default function DashboardSidebar({ activeView, onViewChange }: Props) {
       {/* Collapse toggle */}
       <div className="p-2 border-t border-sidebar-border">
         <button
-          onClick={() => setCollapsed(!collapsed)}
+          onClick={onToggleCollapse}
           className="w-full flex items-center justify-center p-2 rounded-md text-sidebar-foreground/50 hover:text-sidebar-foreground hover:bg-sidebar-accent/50 transition-colors"
+          title="Toggle sidebar (⌘B)"
         >
           {collapsed ? <ChevronRight className="w-4 h-4" /> : <ChevronLeft className="w-4 h-4" />}
         </button>
