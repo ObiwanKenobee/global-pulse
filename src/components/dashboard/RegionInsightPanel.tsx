@@ -76,7 +76,7 @@ export default function RegionInsightPanel({ region, onClose }: Props) {
 
   return (
     <>
-      <div className="w-[340px] shrink-0 bg-surface-1 border-l border-border flex flex-col animate-slide-in-right overflow-hidden">
+      <div className="w-full sm:w-[340px] shrink-0 bg-surface-1 border-l border-border flex flex-col animate-slide-in-right overflow-hidden h-full">
         {/* Header */}
         <div className="p-4 border-b border-border">
           <div className="flex items-center justify-between mb-2">

@@ -55,7 +55,7 @@ const statusColors: Record<string, string> = {
 
 export default function InsightWidgets() {
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-3 p-4 bg-surface-0 border-t border-border shrink-0">
+    <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-2 sm:gap-3 p-3 sm:p-4 bg-surface-0 border-t border-border shrink-0">
       {/* Trend Chart */}
       <div className="bg-surface-1 border border-border rounded-lg p-4">
         <div className="flex items-center justify-between mb-3">

@@ -103,16 +103,16 @@ export default function CorrelationMatrix() {
       </div>
 
       {/* Legend */}
-      <div className="flex items-center gap-4 mt-3 justify-center">
+      <div className="flex items-center gap-2 sm:gap-4 mt-3 justify-center flex-wrap">
         {[
-          { label: 'Strong (>0.7)', color: 'hsl(0, 80%, 55%)' },
+          { label: 'Strong', color: 'hsl(0, 80%, 55%)' },
           { label: 'Moderate', color: 'hsl(25, 90%, 52%)' },
           { label: 'Weak', color: 'hsl(45, 90%, 52%)' },
           { label: 'Minimal', color: 'hsl(185, 70%, 45%)' },
           { label: 'Negative', color: 'hsl(220, 15%, 25%)' },
         ].map(item => (
-          <div key={item.label} className="flex items-center gap-1.5 text-[9px] text-muted-foreground">
-            <span className="w-2.5 h-2.5 rounded-sm" style={{ backgroundColor: item.color, opacity: 0.7 }} />
+          <div key={item.label} className="flex items-center gap-1 sm:gap-1.5 text-[8px] sm:text-[9px] text-muted-foreground">
+            <span className="w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-sm" style={{ backgroundColor: item.color, opacity: 0.7 }} />
             {item.label}
           </div>
         ))}
