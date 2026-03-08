@@ -129,7 +129,7 @@ export function useSimulation(timeRange: TimeRange, autoRefresh = true) {
     }, 4000);
 
     return () => clearInterval(interval);
-  }, [timeRange]);
+  }, [timeRange, autoRefresh]);
 
   return { metrics, hotspots, alerts, lastUpdated };
 }
