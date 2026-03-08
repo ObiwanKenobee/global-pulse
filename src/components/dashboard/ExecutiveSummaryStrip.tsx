@@ -91,8 +91,8 @@ export default function ExecutiveSummaryStrip({ metrics = [], activeFilter, onFi
         {collapsed ? <ChevronDown className="w-3 h-3" /> : <ChevronUp className="w-3 h-3" />}
       </button>
 
-      <div className={`px-4 py-2 overflow-x-auto ${collapsed ? 'hidden md:block' : ''}`}>
-        <div className="flex gap-3 min-w-max">
+      <div className={`px-3 sm:px-4 py-2 overflow-x-auto ${collapsed ? 'hidden md:block' : ''}`}>
+        <div className="flex gap-2 sm:gap-3 min-w-max">
           {metrics.map(m => (
             <MetricCard
               key={m.id}
