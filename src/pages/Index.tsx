@@ -33,6 +33,7 @@ export default function Index() {
   const [sidebarCollapsed, setSidebarCollapsed] = useState(true);
 
   const { theme, toggleTheme } = useTheme();
+  const { settings, toggleSetting } = useSettings();
   const { metrics, hotspots, alerts, lastUpdated } = useSimulation(timeRange);
 
   const handleSelectRegion = useCallback((r: Region) => {
