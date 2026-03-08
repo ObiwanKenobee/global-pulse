@@ -19,6 +19,9 @@ import MobileBottomNav from '@/components/dashboard/MobileBottomNav';
 import AlertsView from '@/components/dashboard/views/AlertsView';
 import AnalyticsView from '@/components/dashboard/views/AnalyticsView';
 import SettingsView from '@/components/dashboard/views/SettingsView';
+import CompareView from '@/components/dashboard/views/CompareView';
+import ExportView from '@/components/dashboard/views/ExportView';
+import FeedStatusPanel from '@/components/dashboard/FeedStatusPanel';
 import { AlertTriangle } from 'lucide-react';
 
 const mobileTabs = ['map', 'alerts', 'insights'] as const;
