@@ -1,4 +1,4 @@
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useEffect } from 'react';
 import { type Region } from '@/lib/mock-data';
 import { useSimulation, type TimeRange } from '@/hooks/use-simulation';
 import { useSwipe } from '@/hooks/use-swipe';
@@ -13,6 +13,9 @@ import TimeRangeScrubber from '@/components/dashboard/TimeRangeScrubber';
 import CommandPalette from '@/components/dashboard/CommandPalette';
 import NotificationDrawer from '@/components/dashboard/NotificationDrawer';
 import DashboardSidebar, { type DashboardView } from '@/components/dashboard/DashboardSidebar';
+import AlertsView from '@/components/dashboard/views/AlertsView';
+import AnalyticsView from '@/components/dashboard/views/AnalyticsView';
+import SettingsView from '@/components/dashboard/views/SettingsView';
 import { AlertTriangle } from 'lucide-react';
 
 const mobileTabs = ['map', 'alerts', 'insights'] as const;
@@ -26,6 +29,7 @@ export default function Index() {
   const [searchOpen, setSearchOpen] = useState(false);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
   const [activeView, setActiveView] = useState<DashboardView>('overview');
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(true);
 
   const { theme, toggleTheme } = useTheme();
   const { metrics, hotspots, alerts, lastUpdated } = useSimulation(timeRange);
@@ -36,6 +40,18 @@ export default function Index() {
   }, [hotspots]);
 
   const criticalCount = (alerts || []).filter(a => a.severity === 'critical').length;
+
+  // ⌘B keyboard shortcut for sidebar toggle
+  useEffect(() => {
+    const handler = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key === 'b') {
+        e.preventDefault();
+        setSidebarCollapsed(prev => !prev);
+      }
+    };
+    window.addEventListener('keydown', handler);
+    return () => window.removeEventListener('keydown', handler);
+  }, []);
 
   // Swipe handlers for mobile tabs
   const swipeLeft = useCallback(() => {
@@ -54,10 +70,103 @@ export default function Index() {
 
   const swipeHandlers = useSwipe(swipeLeft, swipeRight);
 
+  // Render the active sidebar view content
+  const renderViewContent = () => {
+    switch (activeView) {
+      case 'alerts':
+        return <AlertsView alerts={alerts} />;
+      case 'analytics':
+        return <AnalyticsView />;
+      case 'settings':
+        return <SettingsView />;
+      case 'overview':
+      default:
+        return renderOverview();
+    }
+  };
+
+  const renderOverview = () => (
+    <>
+      <ExecutiveSummaryStrip metrics={metrics} activeFilter={activeFilter} onFilterChange={setActiveFilter} />
+
+      {/* Mobile tab bar */}
+      <div className="md:hidden flex border-b border-border bg-surface-1 shrink-0">
+        {([
+          { key: 'map' as const, label: 'Map' },
+          { key: 'alerts' as const, label: 'Alerts', count: criticalCount },
+          { key: 'insights' as const, label: 'Insights' },
+        ]).map(tab => (
+          <button
+            key={tab.key}
+            onClick={() => setMobileTab(tab.key)}
+            className={`flex-1 py-2.5 text-xs font-medium transition-colors relative ${
+              mobileTab === tab.key
+                ? 'text-primary border-b-2 border-primary'
+                : 'text-muted-foreground'
+            }`}
+          >
+            <span className="flex items-center justify-center gap-1.5">
+              {tab.key === 'alerts' && <AlertTriangle className="w-3 h-3" />}
+              {tab.label}
+              {tab.count ? (
+                <span className="text-[9px] bg-severity-critical/20 text-severity-critical px-1.5 py-0.5 rounded-full font-mono">
+                  {tab.count}
+                </span>
+              ) : null}
+            </span>
+          </button>
+        ))}
+      </div>
+
+      {/* Main content with swipe support on mobile */}
+      <div className="flex-1 flex overflow-hidden" {...swipeHandlers}>
+        <div className={`flex-1 flex flex-col min-w-0 p-2 sm:p-3 gap-2 sm:gap-3 ${
+          mobileTab !== 'map' ? 'hidden md:flex' : ''
+        }`}>
+          <div className="flex-1 flex gap-3 min-h-0">
+            <WorldMapCanvas
+              selectedRegion={selectedRegion}
+              onSelectRegion={handleSelectRegion}
+              hotspots={hotspots}
+              activeFilter={activeFilter}
+            />
+            <div className="w-[280px] shrink-0 hidden xl:block">
+              <AlertTicker alerts={alerts} activeFilter={activeFilter} />
+            </div>
+          </div>
+          <TimeRangeScrubber value={timeRange} onChange={setTimeRange} />
+        </div>
+
+        <div className={`flex-1 ${mobileTab !== 'alerts' ? 'hidden' : ''} md:hidden`}>
+          <AlertTicker alerts={alerts} activeFilter={activeFilter} />
+        </div>
+
+        <div className={`flex-1 overflow-y-auto ${mobileTab !== 'insights' ? 'hidden' : ''} md:hidden`}>
+          <InsightWidgets />
+        </div>
+
+        {selectedRegion && (
+          <div className="fixed inset-y-0 right-0 z-40 md:relative md:inset-auto">
+            <RegionInsightPanel region={selectedRegion} onClose={() => setSelectedRegion(null)} />
+          </div>
+        )}
+      </div>
+
+      <div className="hidden md:block">
+        <InsightWidgets />
+      </div>
+    </>
+  );
+
   return (
     <div className="h-screen flex bg-surface-0 overflow-hidden">
       {/* Sidebar - hidden on mobile */}
-      <DashboardSidebar activeView={activeView} onViewChange={setActiveView} />
+      <DashboardSidebar
+        activeView={activeView}
+        onViewChange={setActiveView}
+        collapsed={sidebarCollapsed}
+        onToggleCollapse={() => setSidebarCollapsed(prev => !prev)}
+      />
 
       {/* Main content area */}
       <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
@@ -70,74 +179,8 @@ export default function Index() {
           theme={theme}
           onToggleTheme={toggleTheme}
         />
-        <ExecutiveSummaryStrip metrics={metrics} activeFilter={activeFilter} onFilterChange={setActiveFilter} />
 
-        {/* Mobile tab bar */}
-        <div className="md:hidden flex border-b border-border bg-surface-1 shrink-0">
-          {([
-            { key: 'map' as const, label: 'Map' },
-            { key: 'alerts' as const, label: 'Alerts', count: criticalCount },
-            { key: 'insights' as const, label: 'Insights' },
-          ]).map(tab => (
-            <button
-              key={tab.key}
-              onClick={() => setMobileTab(tab.key)}
-              className={`flex-1 py-2.5 text-xs font-medium transition-colors relative ${
-                mobileTab === tab.key
-                  ? 'text-primary border-b-2 border-primary'
-                  : 'text-muted-foreground'
-              }`}
-            >
-              <span className="flex items-center justify-center gap-1.5">
-                {tab.key === 'alerts' && <AlertTriangle className="w-3 h-3" />}
-                {tab.label}
-                {tab.count ? (
-                  <span className="text-[9px] bg-severity-critical/20 text-severity-critical px-1.5 py-0.5 rounded-full font-mono">
-                    {tab.count}
-                  </span>
-                ) : null}
-              </span>
-            </button>
-          ))}
-        </div>
-
-        {/* Main content with swipe support on mobile */}
-        <div className="flex-1 flex overflow-hidden" {...swipeHandlers}>
-          <div className={`flex-1 flex flex-col min-w-0 p-2 sm:p-3 gap-2 sm:gap-3 ${
-            mobileTab !== 'map' ? 'hidden md:flex' : ''
-          }`}>
-            <div className="flex-1 flex gap-3 min-h-0">
-              <WorldMapCanvas
-                selectedRegion={selectedRegion}
-                onSelectRegion={handleSelectRegion}
-                hotspots={hotspots}
-                activeFilter={activeFilter}
-              />
-              <div className="w-[280px] shrink-0 hidden xl:block">
-                <AlertTicker alerts={alerts} activeFilter={activeFilter} />
-              </div>
-            </div>
-            <TimeRangeScrubber value={timeRange} onChange={setTimeRange} />
-          </div>
-
-          <div className={`flex-1 ${mobileTab !== 'alerts' ? 'hidden' : ''} md:hidden`}>
-            <AlertTicker alerts={alerts} activeFilter={activeFilter} />
-          </div>
-
-          <div className={`flex-1 overflow-y-auto ${mobileTab !== 'insights' ? 'hidden' : ''} md:hidden`}>
-            <InsightWidgets />
-          </div>
-
-          {selectedRegion && (
-            <div className="fixed inset-y-0 right-0 z-40 md:relative md:inset-auto">
-              <RegionInsightPanel region={selectedRegion} onClose={() => setSelectedRegion(null)} />
-            </div>
-          )}
-        </div>
-
-        <div className="hidden md:block">
-          <InsightWidgets />
-        </div>
+        {renderViewContent()}
 
         {/* Command Palette */}
         <CommandPalette
