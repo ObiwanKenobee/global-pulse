@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { type Alert } from '@/lib/mock-data';
+import { toast } from 'sonner';
 
 // Generate a short alert tone using Web Audio API
 function playAlertSound() {
@@ -67,6 +68,14 @@ export function useAlertNotifications(alerts: Alert[], enabled: boolean) {
     if (newCritical.length > 0) {
       playAlertSound();
       triggerHaptic();
+      
+      // Show toast for each new critical alert
+      newCritical.forEach(alert => {
+        toast.error(alert.title, {
+          description: alert.regionName,
+          duration: 6000,
+        });
+      });
     }
 
     prevIdsRef.current = currentIds;
