@@ -41,11 +41,11 @@
     --ring: 185 70% 45%;
     --radius: 0.5rem;
 
-    /* Severity tokens */
-    --severity-stable: 145 60% 42%;
-    --severity-watch: 45 90% 52%;
-    --severity-elevated: 25 90% 52%;
-    --severity-critical: 0 80% 55%;
+    /* Severity tokens — high contrast on dark backgrounds */
+    --severity-stable: 150 65% 44%;
+    --severity-watch: 42 95% 55%;
+    --severity-elevated: 24 95% 56%;
+    --severity-critical: 0 85% 58%;
 
     /* Surface elevation layers */
     --surface-0: 220 20% 7%;
