@@ -131,6 +131,7 @@ export default function Index() {
               onSelectRegion={handleSelectRegion}
               hotspots={hotspots}
               activeFilter={activeFilter}
+              animationEffects={settings.animationEffects}
             />
             <div className="w-[280px] shrink-0 hidden xl:block">
               <AlertTicker alerts={alerts} activeFilter={activeFilter} />
