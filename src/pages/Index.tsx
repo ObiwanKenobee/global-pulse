@@ -14,6 +14,7 @@ import TimeRangeScrubber from '@/components/dashboard/TimeRangeScrubber';
 import CommandPalette from '@/components/dashboard/CommandPalette';
 import NotificationDrawer from '@/components/dashboard/NotificationDrawer';
 import DashboardSidebar, { type DashboardView } from '@/components/dashboard/DashboardSidebar';
+import MobileBottomNav from '@/components/dashboard/MobileBottomNav';
 import AlertsView from '@/components/dashboard/views/AlertsView';
 import AnalyticsView from '@/components/dashboard/views/AnalyticsView';
 import SettingsView from '@/components/dashboard/views/SettingsView';
