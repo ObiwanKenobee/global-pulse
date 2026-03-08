@@ -55,7 +55,7 @@ interface Props {
   activeFilter?: string | null;
 }
 
-export default function AlertTicker({ alerts, activeFilter }: Props) {
+export default function AlertTicker({ alerts = [], activeFilter }: Props) {
   const criticalCount = alerts.filter(a => a.severity === 'critical').length;
 
   // Determine which alerts match the filter
