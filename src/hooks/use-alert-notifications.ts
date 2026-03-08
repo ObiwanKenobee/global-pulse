@@ -72,7 +72,7 @@ export function useAlertNotifications(alerts: Alert[], enabled: boolean) {
       // Show toast for each new critical alert
       newCritical.forEach(alert => {
         toast.error(alert.title, {
-          description: alert.region,
+          description: alert.regionName,
           duration: 6000,
         });
       });
