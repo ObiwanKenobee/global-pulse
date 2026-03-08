@@ -38,9 +38,10 @@ interface Props {
   onSelectRegion: (r: Region) => void;
   hotspots?: Region[];
   activeFilter?: string | null;
+  animationEffects?: boolean;
 }
 
-export default function WorldMapCanvas({ selectedRegion, onSelectRegion, hotspots = defaultHotspots, activeFilter }: Props) {
+export default function WorldMapCanvas({ selectedRegion, onSelectRegion, hotspots = defaultHotspots, activeFilter, animationEffects = true }: Props) {
   const [activeOverlays, setActiveOverlays] = useState<string[]>(['System Tension']);
   const [showLayerPanel, setShowLayerPanel] = useState(false);
   const mapW = 720;
