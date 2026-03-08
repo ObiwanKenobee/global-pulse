@@ -34,7 +34,7 @@ export default function Index() {
 
   const { theme, toggleTheme } = useTheme();
   const { settings, toggleSetting } = useSettings();
-  const { metrics, hotspots, alerts, lastUpdated } = useSimulation(timeRange);
+  const { metrics, hotspots, alerts, lastUpdated } = useSimulation(timeRange, settings.autoRefresh);
 
   const handleSelectRegion = useCallback((r: Region) => {
     const live = hotspots.find(h => h.id === r.id) || r;
