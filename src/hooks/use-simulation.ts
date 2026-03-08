@@ -34,7 +34,7 @@ const timeMultipliers: Record<TimeRange, number> = {
   forecast: 1.15,
 };
 
-export function useSimulation(timeRange: TimeRange) {
+export function useSimulation(timeRange: TimeRange, autoRefresh = true) {
   const [metrics, setMetrics] = useState<MetricCard[]>(baseMetrics);
   const [hotspots, setHotspots] = useState<Region[]>(baseHotspots);
   const [alerts, setAlerts] = useState<Alert[]>(baseAlerts);
@@ -76,9 +76,9 @@ export function useSimulation(timeRange: TimeRange) {
     applyTimeRange();
   }, [applyTimeRange]);
 
-  // Live simulation tick (only in live mode)
+  // Live simulation tick (only in live mode and when autoRefresh is on)
   useEffect(() => {
-    if (timeRange !== 'live') return;
+    if (timeRange !== 'live' || !autoRefresh) return;
 
     const interval = setInterval(() => {
       tickRef.current++;
@@ -129,7 +129,7 @@ export function useSimulation(timeRange: TimeRange) {
     }, 4000);
 
     return () => clearInterval(interval);
-  }, [timeRange]);
+  }, [timeRange, autoRefresh]);
 
   return { metrics, hotspots, alerts, lastUpdated };
 }

@@ -38,9 +38,10 @@ interface Props {
   onSelectRegion: (r: Region) => void;
   hotspots?: Region[];
   activeFilter?: string | null;
+  animationEffects?: boolean;
 }
 
-export default function WorldMapCanvas({ selectedRegion, onSelectRegion, hotspots = defaultHotspots, activeFilter }: Props) {
+export default function WorldMapCanvas({ selectedRegion, onSelectRegion, hotspots = defaultHotspots, activeFilter, animationEffects = true }: Props) {
   const [activeOverlays, setActiveOverlays] = useState<string[]>(['System Tension']);
   const [showLayerPanel, setShowLayerPanel] = useState(false);
   const mapW = 720;
@@ -148,7 +149,7 @@ export default function WorldMapCanvas({ selectedRegion, onSelectRegion, hotspot
           return (
             <g key={h.id} className="cursor-pointer transition-opacity" onClick={() => onSelectRegion(h)} opacity={isDimmed ? 0.2 : 1}>
               <circle cx={x} cy={y} r={isSelected ? 28 : 22} fill={`url(#${glowId})`} />
-              {(h.severity === 'critical' || h.severity === 'elevated') && !isDimmed && (
+              {(h.severity === 'critical' || h.severity === 'elevated') && !isDimmed && animationEffects && (
                 <circle cx={x} cy={y} r="6" fill="none" stroke={color} strokeWidth="1" opacity="0.6" className="animate-hotspot-pulse" />
               )}
               <circle cx={x} cy={y} r={isSelected ? 5 : 4} fill={color} stroke={isSelected ? 'hsl(var(--map-label))' : 'none'} strokeWidth={isSelected ? 1.5 : 0} />

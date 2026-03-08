@@ -14,6 +14,7 @@ import TimeRangeScrubber from '@/components/dashboard/TimeRangeScrubber';
 import CommandPalette from '@/components/dashboard/CommandPalette';
 import NotificationDrawer from '@/components/dashboard/NotificationDrawer';
 import DashboardSidebar, { type DashboardView } from '@/components/dashboard/DashboardSidebar';
+import MobileBottomNav from '@/components/dashboard/MobileBottomNav';
 import AlertsView from '@/components/dashboard/views/AlertsView';
 import AnalyticsView from '@/components/dashboard/views/AnalyticsView';
 import SettingsView from '@/components/dashboard/views/SettingsView';
@@ -34,7 +35,7 @@ export default function Index() {
 
   const { theme, toggleTheme } = useTheme();
   const { settings, toggleSetting } = useSettings();
-  const { metrics, hotspots, alerts, lastUpdated } = useSimulation(timeRange);
+  const { metrics, hotspots, alerts, lastUpdated } = useSimulation(timeRange, settings.autoRefresh);
 
   const handleSelectRegion = useCallback((r: Region) => {
     const live = hotspots.find(h => h.id === r.id) || r;
@@ -131,6 +132,7 @@ export default function Index() {
               onSelectRegion={handleSelectRegion}
               hotspots={hotspots}
               activeFilter={activeFilter}
+              animationEffects={settings.animationEffects}
             />
             <div className="w-[280px] shrink-0 hidden xl:block">
               <AlertTicker alerts={alerts} activeFilter={activeFilter} />
@@ -161,7 +163,7 @@ export default function Index() {
   );
 
   return (
-    <div className="h-screen flex bg-surface-0 overflow-hidden">
+    <div className={`h-screen flex bg-surface-0 overflow-hidden ${settings.compactMode ? 'compact-mode' : ''}`}>
       {/* Sidebar - hidden on mobile */}
       <DashboardSidebar
         activeView={activeView}
@@ -198,6 +200,9 @@ export default function Index() {
           alerts={alerts}
         />
       </div>
+
+      {/* Mobile bottom navigation */}
+      <MobileBottomNav activeView={activeView} onViewChange={setActiveView} alertCount={criticalCount} />
     </div>
   );
 }
