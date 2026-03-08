@@ -41,11 +41,11 @@
     --ring: 185 70% 45%;
     --radius: 0.5rem;
 
-    /* Severity tokens */
-    --severity-stable: 145 60% 42%;
-    --severity-watch: 45 90% 52%;
-    --severity-elevated: 25 90% 52%;
-    --severity-critical: 0 80% 55%;
+    /* Severity tokens — high contrast on dark backgrounds */
+    --severity-stable: 150 65% 44%;
+    --severity-watch: 42 95% 55%;
+    --severity-elevated: 24 95% 56%;
+    --severity-critical: 0 85% 58%;
 
     /* Surface elevation layers */
     --surface-0: 220 20% 7%;
@@ -105,11 +105,11 @@
     --input: 210 14% 86%;
     --ring: 185 70% 38%;
 
-    /* Severity tokens - slightly adjusted for light */
-    --severity-stable: 145 55% 36%;
-    --severity-watch: 45 85% 45%;
-    --severity-elevated: 25 85% 45%;
-    --severity-critical: 0 75% 48%;
+    /* Severity tokens — punchy on light backgrounds, WCAG AA on white */
+    --severity-stable: 152 60% 32%;
+    --severity-watch: 38 90% 40%;
+    --severity-elevated: 22 90% 42%;
+    --severity-critical: 0 80% 44%;
 
     /* Surface elevation layers - light */
     --surface-0: 210 20% 96%;
@@ -145,9 +145,14 @@
     @apply border-border;
   }
 
+  html {
+    transition: background-color 0.3s ease, color 0.3s ease;
+  }
+
   body {
     @apply bg-background text-foreground;
     font-family: var(--font-body);
+    transition: background-color 0.3s ease, color 0.3s ease;
   }
 
   h1, h2, h3, h4, h5, h6 {
