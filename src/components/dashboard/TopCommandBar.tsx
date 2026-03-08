@@ -1,4 +1,4 @@
-import { Search, Bell, Globe, Radio, User, Clock } from 'lucide-react';
+import { Search, Bell, Globe, Radio, User, Clock, Sun, Moon } from 'lucide-react';
 import { feedStatus } from '@/lib/mock-data';
 import { type TimeRange } from '@/hooks/use-simulation';
 import { useState, useEffect } from 'react';
@@ -16,9 +16,11 @@ interface Props {
   onOpenSearch: () => void;
   onOpenNotifications: () => void;
   alertCount: number;
+  theme: 'dark' | 'light';
+  onToggleTheme: () => void;
 }
 
-export default function TopCommandBar({ timeRange, lastUpdated, onOpenSearch, onOpenNotifications, alertCount }: Props) {
+export default function TopCommandBar({ timeRange, lastUpdated, onOpenSearch, onOpenNotifications, alertCount, theme, onToggleTheme }: Props) {
   const [now, setNow] = useState(new Date());
 
   useEffect(() => {
@@ -46,12 +48,10 @@ export default function TopCommandBar({ timeRange, lastUpdated, onOpenSearch, on
     <header className="h-12 flex items-center justify-between px-3 sm:px-4 bg-surface-1 border-b border-border shrink-0 z-50">
       {/* Left */}
       <div className="flex items-center gap-2 sm:gap-4">
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 md:hidden">
           <Globe className="w-5 h-5 text-primary" />
-          <span className="font-display font-semibold text-sm tracking-wide text-foreground hidden sm:inline">ATLAS</span>
+          <span className="font-display font-semibold text-sm tracking-wide text-foreground">ATLAS</span>
         </div>
-
-        <div className="h-5 w-px bg-border hidden sm:block" />
 
         <div className={`flex items-center gap-1.5 px-2 sm:px-2.5 py-1 rounded-md border text-xs font-medium ${severityChipClasses[globalStatus.severity]}`}>
           <span className="w-1.5 h-1.5 rounded-full bg-current animate-subtle-pulse" />
@@ -98,6 +98,15 @@ export default function TopCommandBar({ timeRange, lastUpdated, onOpenSearch, on
             <span className="font-mono">updated {Math.round((now.getTime() - lastUpdated.getTime()) / 1000)}s ago</span>
           </div>
         )}
+
+        {/* Theme toggle */}
+        <button
+          onClick={onToggleTheme}
+          className="p-1.5 rounded-md hover:bg-surface-2 transition-colors text-muted-foreground hover:text-foreground"
+          title={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
+        >
+          {theme === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+        </button>
 
         {/* Notification bell */}
         <button
