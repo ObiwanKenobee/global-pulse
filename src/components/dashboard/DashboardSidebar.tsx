@@ -1,12 +1,15 @@
-import { Globe, AlertTriangle, BarChart3, Settings, ChevronLeft, ChevronRight, Map } from 'lucide-react';
+import { Globe, AlertTriangle, BarChart3, Settings, ChevronLeft, ChevronRight, Map, Rss, GitCompareArrows, Download } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
-export type DashboardView = 'overview' | 'alerts' | 'analytics' | 'settings';
+export type DashboardView = 'overview' | 'alerts' | 'analytics' | 'feeds' | 'compare' | 'export' | 'settings';
 
 const navItems: { key: DashboardView; label: string; icon: typeof Globe }[] = [
   { key: 'overview', label: 'Overview', icon: Map },
   { key: 'alerts', label: 'Alerts', icon: AlertTriangle },
   { key: 'analytics', label: 'Analytics', icon: BarChart3 },
+  { key: 'feeds', label: 'Feed Status', icon: Rss },
+  { key: 'compare', label: 'Compare', icon: GitCompareArrows },
+  { key: 'export', label: 'Export', icon: Download },
   { key: 'settings', label: 'Settings', icon: Settings },
 ];
 
