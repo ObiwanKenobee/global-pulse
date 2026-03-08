@@ -34,7 +34,7 @@ const timeMultipliers: Record<TimeRange, number> = {
   forecast: 1.15,
 };
 
-export function useSimulation(timeRange: TimeRange) {
+export function useSimulation(timeRange: TimeRange, autoRefresh = true) {
   const [metrics, setMetrics] = useState<MetricCard[]>(baseMetrics);
   const [hotspots, setHotspots] = useState<Region[]>(baseHotspots);
   const [alerts, setAlerts] = useState<Alert[]>(baseAlerts);
