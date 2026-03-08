@@ -76,9 +76,9 @@ export function useSimulation(timeRange: TimeRange, autoRefresh = true) {
     applyTimeRange();
   }, [applyTimeRange]);
 
-  // Live simulation tick (only in live mode)
+  // Live simulation tick (only in live mode and when autoRefresh is on)
   useEffect(() => {
-    if (timeRange !== 'live') return;
+    if (timeRange !== 'live' || !autoRefresh) return;
 
     const interval = setInterval(() => {
       tickRef.current++;
