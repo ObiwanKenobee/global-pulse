@@ -74,6 +74,14 @@ export function useAlertNotifications(alerts: Alert[], enabled: boolean) {
         toast.error(alert.title, {
           description: alert.regionName,
           duration: 6000,
+          dismissible: true,
+          action: {
+            label: 'View Details',
+            onClick: () => {
+              // Dispatch custom event so the dashboard can respond
+              window.dispatchEvent(new CustomEvent('view-alert-region', { detail: alert.regionName }));
+            },
+          },
         });
       });
     }
