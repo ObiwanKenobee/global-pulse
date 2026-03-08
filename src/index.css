@@ -5,7 +5,8 @@
 @tailwind utilities;
 
 @layer base {
-  :root {
+  :root,
+  .dark {
     --font-display: 'Space Grotesk', sans-serif;
     --font-body: 'Inter', sans-serif;
     --font-mono: 'JetBrains Mono', monospace;
@@ -64,6 +65,60 @@
     --sidebar-accent-foreground: 210 20% 80%;
     --sidebar-border: 220 15% 16%;
     --sidebar-ring: 185 70% 45%;
+  }
+
+  .light {
+    --background: 210 20% 96%;
+    --foreground: 220 20% 12%;
+
+    --card: 210 18% 98%;
+    --card-foreground: 220 20% 12%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 220 20% 12%;
+
+    --primary: 185 70% 38%;
+    --primary-foreground: 0 0% 100%;
+
+    --secondary: 210 14% 90%;
+    --secondary-foreground: 220 16% 30%;
+
+    --muted: 210 12% 92%;
+    --muted-foreground: 215 12% 45%;
+
+    --accent: 185 70% 38%;
+    --accent-foreground: 0 0% 100%;
+
+    --destructive: 0 80% 50%;
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 210 14% 86%;
+    --input: 210 14% 86%;
+    --ring: 185 70% 38%;
+
+    /* Severity tokens - slightly adjusted for light */
+    --severity-stable: 145 55% 36%;
+    --severity-watch: 45 85% 45%;
+    --severity-elevated: 25 85% 45%;
+    --severity-critical: 0 75% 48%;
+
+    /* Surface elevation layers - light */
+    --surface-0: 210 20% 96%;
+    --surface-1: 0 0% 100%;
+    --surface-2: 210 14% 94%;
+    --surface-3: 210 12% 90%;
+
+    --glow-primary: 185 70% 38%;
+    --glow-critical: 0 75% 48%;
+
+    --sidebar-background: 210 18% 97%;
+    --sidebar-foreground: 220 16% 30%;
+    --sidebar-primary: 185 70% 38%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 210 14% 92%;
+    --sidebar-accent-foreground: 220 16% 30%;
+    --sidebar-border: 210 14% 86%;
+    --sidebar-ring: 185 70% 38%;
   }
 }
 
