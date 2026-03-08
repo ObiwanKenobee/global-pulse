@@ -162,7 +162,7 @@ export default function Index() {
   );
 
   return (
-    <div className="h-screen flex bg-surface-0 overflow-hidden">
+    <div className={`h-screen flex bg-surface-0 overflow-hidden ${settings.compactMode ? 'compact-mode' : ''}`}>
       {/* Sidebar - hidden on mobile */}
       <DashboardSidebar
         activeView={activeView}
@@ -199,6 +199,9 @@ export default function Index() {
           alerts={alerts}
         />
       </div>
+
+      {/* Mobile bottom navigation */}
+      <MobileBottomNav activeView={activeView} onViewChange={setActiveView} alertCount={criticalCount} />
     </div>
   );
 }
