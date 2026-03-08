@@ -80,7 +80,7 @@ export default function Index() {
       case 'analytics':
         return <AnalyticsView />;
       case 'settings':
-        return <SettingsView />;
+        return <SettingsView settings={settings} onToggle={toggleSetting} />;
       case 'overview':
       default:
         return renderOverview();
