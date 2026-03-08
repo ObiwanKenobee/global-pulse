@@ -52,7 +52,7 @@ function MetricCard({ metric, onClick, isActive }: { metric: MetricCardType; onC
   return (
     <div
       onClick={onClick}
-      className={`flex flex-col gap-1.5 px-4 py-3 rounded-lg bg-surface-1 border transition-all cursor-pointer min-w-[170px] ${severityBorderMap[metric.severity]} ${
+      className={`flex flex-col gap-1 sm:gap-1.5 px-3 sm:px-4 py-2 sm:py-3 rounded-lg bg-surface-1 border transition-all cursor-pointer min-w-[140px] sm:min-w-[170px] ${severityBorderMap[metric.severity]} ${
         isActive ? 'ring-1 ring-primary/50 glow-primary' : 'hover:bg-surface-2'
       }`}
     >
