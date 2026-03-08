@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { type Alert } from '@/lib/mock-data';
+import { toast } from 'sonner';
 
 // Generate a short alert tone using Web Audio API
 function playAlertSound() {
