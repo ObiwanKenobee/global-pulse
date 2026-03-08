@@ -58,6 +58,20 @@ export default function Index() {
     return () => window.removeEventListener('keydown', handler);
   }, []);
 
+  // Listen for "View Details" from toast notifications
+  useEffect(() => {
+    const handler = (e: Event) => {
+      const regionName = (e as CustomEvent).detail;
+      const region = hotspots.find(h => h.name === regionName);
+      if (region) {
+        setActiveView('overview');
+        handleSelectRegion(region);
+      }
+    };
+    window.addEventListener('view-alert-region', handler);
+    return () => window.removeEventListener('view-alert-region', handler);
+  }, [hotspots, handleSelectRegion]);
+
   // Swipe handlers for mobile tabs
   const swipeLeft = useCallback(() => {
     setMobileTab(prev => {
