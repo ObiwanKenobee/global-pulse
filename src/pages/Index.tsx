@@ -99,6 +99,12 @@ export default function Index() {
         return <AlertsView alerts={alerts} />;
       case 'analytics':
         return <AnalyticsView />;
+      case 'feeds':
+        return <FeedStatusPanel />;
+      case 'compare':
+        return <CompareView />;
+      case 'export':
+        return <ExportView />;
       case 'settings':
         return <SettingsView settings={settings} onToggle={toggleSetting} />;
       case 'overview':
