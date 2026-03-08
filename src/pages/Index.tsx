@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useCallback } from 'react';
 import { type Region } from '@/lib/mock-data';
 import { useSimulation, type TimeRange } from '@/hooks/use-simulation';
 import TopCommandBar from '@/components/dashboard/TopCommandBar';
@@ -8,6 +8,8 @@ import RegionInsightPanel from '@/components/dashboard/RegionInsightPanel';
 import AlertTicker from '@/components/dashboard/AlertTicker';
 import InsightWidgets from '@/components/dashboard/InsightWidgets';
 import TimeRangeScrubber from '@/components/dashboard/TimeRangeScrubber';
+import CommandPalette from '@/components/dashboard/CommandPalette';
+import NotificationDrawer from '@/components/dashboard/NotificationDrawer';
 import { AlertTriangle } from 'lucide-react';
 
 export default function Index() {
@@ -15,26 +17,34 @@ export default function Index() {
   const [selectedRegion, setSelectedRegion] = useState<Region | null>(null);
   const [activeFilter, setActiveFilter] = useState<string | null>(null);
   const [mobileTab, setMobileTab] = useState<'map' | 'alerts' | 'insights'>('map');
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [notificationsOpen, setNotificationsOpen] = useState(false);
 
   const { metrics, hotspots, alerts, lastUpdated } = useSimulation(timeRange);
 
-  // Auto-select first hotspot from simulated data
-  const handleSelectRegion = (r: Region) => {
-    // Find the live version from simulated hotspots
+  const handleSelectRegion = useCallback((r: Region) => {
     const live = hotspots.find(h => h.id === r.id) || r;
     setSelectedRegion(live);
-  };
+  }, [hotspots]);
+
+  const criticalCount = (alerts || []).filter(a => a.severity === 'critical').length;
 
   return (
     <div className="h-screen flex flex-col bg-surface-0 overflow-hidden">
-      <TopCommandBar timeRange={timeRange} lastUpdated={lastUpdated} />
+      <TopCommandBar
+        timeRange={timeRange}
+        lastUpdated={lastUpdated}
+        onOpenSearch={() => setSearchOpen(true)}
+        onOpenNotifications={() => setNotificationsOpen(true)}
+        alertCount={criticalCount}
+      />
       <ExecutiveSummaryStrip metrics={metrics} activeFilter={activeFilter} onFilterChange={setActiveFilter} />
 
       {/* Mobile tab bar */}
       <div className="md:hidden flex border-b border-border bg-surface-1 shrink-0">
         {([
           { key: 'map' as const, label: 'Map' },
-          { key: 'alerts' as const, label: 'Alerts', count: alerts.filter(a => a.severity === 'critical').length },
+          { key: 'alerts' as const, label: 'Alerts', count: criticalCount },
           { key: 'insights' as const, label: 'Insights' },
         ]).map(tab => (
           <button
@@ -61,7 +71,6 @@ export default function Index() {
 
       {/* Main content */}
       <div className="flex-1 flex overflow-hidden">
-        {/* Desktop: Map + Alert sidebar */}
         <div className={`flex-1 flex flex-col min-w-0 p-2 sm:p-3 gap-2 sm:gap-3 ${
           mobileTab !== 'map' ? 'hidden md:flex' : ''
         }`}>
@@ -72,27 +81,21 @@ export default function Index() {
               hotspots={hotspots}
               activeFilter={activeFilter}
             />
-            {/* Desktop alert sidebar */}
             <div className="w-[280px] shrink-0 hidden xl:block">
               <AlertTicker alerts={alerts} activeFilter={activeFilter} />
             </div>
           </div>
-
-          {/* Time range scrubber */}
           <TimeRangeScrubber value={timeRange} onChange={setTimeRange} />
         </div>
 
-        {/* Mobile: Alerts tab */}
         <div className={`flex-1 ${mobileTab !== 'alerts' ? 'hidden' : ''} md:hidden`}>
           <AlertTicker alerts={alerts} activeFilter={activeFilter} />
         </div>
 
-        {/* Mobile: Insights tab */}
         <div className={`flex-1 overflow-y-auto ${mobileTab !== 'insights' ? 'hidden' : ''} md:hidden`}>
           <InsightWidgets />
         </div>
 
-        {/* Region insight panel - slides over on mobile */}
         {selectedRegion && (
           <div className="fixed inset-y-0 right-0 z-40 md:relative md:inset-auto">
             <RegionInsightPanel region={selectedRegion} onClose={() => setSelectedRegion(null)} />
@@ -100,10 +103,23 @@ export default function Index() {
         )}
       </div>
 
-      {/* Bottom insight widgets - desktop only */}
       <div className="hidden md:block">
         <InsightWidgets />
       </div>
+
+      {/* Command Palette */}
+      <CommandPalette
+        open={searchOpen}
+        onClose={() => setSearchOpen(false)}
+        onSelectRegion={handleSelectRegion}
+      />
+
+      {/* Notification Drawer */}
+      <NotificationDrawer
+        open={notificationsOpen}
+        onClose={() => setNotificationsOpen(false)}
+        alerts={alerts}
+      />
     </div>
   );
 }

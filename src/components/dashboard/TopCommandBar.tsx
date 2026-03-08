@@ -13,15 +13,30 @@ const severityChipClasses = {
 interface Props {
   timeRange: TimeRange;
   lastUpdated: Date;
+  onOpenSearch: () => void;
+  onOpenNotifications: () => void;
+  alertCount: number;
 }
 
-export default function TopCommandBar({ timeRange, lastUpdated }: Props) {
+export default function TopCommandBar({ timeRange, lastUpdated, onOpenSearch, onOpenNotifications, alertCount }: Props) {
   const [now, setNow] = useState(new Date());
 
   useEffect(() => {
     const t = setInterval(() => setNow(new Date()), 1000);
     return () => clearInterval(t);
   }, []);
+
+  // ⌘K handler
+  useEffect(() => {
+    const handler = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
+        e.preventDefault();
+        onOpenSearch();
+      }
+    };
+    window.addEventListener('keydown', handler);
+    return () => window.removeEventListener('keydown', handler);
+  }, [onOpenSearch]);
 
   const globalStatus = timeRange === 'live'
     ? { label: 'Elevated', severity: 'elevated' as const }
@@ -54,7 +69,10 @@ export default function TopCommandBar({ timeRange, lastUpdated }: Props) {
 
       {/* Center - Search */}
       <div className="hidden lg:flex items-center">
-        <button className="flex items-center gap-2 px-3 py-1.5 rounded-md bg-surface-2 border border-border text-xs text-muted-foreground hover:text-foreground hover:border-primary/30 transition-colors min-w-[280px]">
+        <button
+          onClick={onOpenSearch}
+          className="flex items-center gap-2 px-3 py-1.5 rounded-md bg-surface-2 border border-border text-xs text-muted-foreground hover:text-foreground hover:border-primary/30 transition-colors min-w-[280px]"
+        >
           <Search className="w-3.5 h-3.5" />
           <span>Search region, basin, asset...</span>
           <kbd className="ml-auto text-[10px] bg-surface-3 px-1.5 py-0.5 rounded font-mono">⌘K</kbd>
@@ -75,9 +93,17 @@ export default function TopCommandBar({ timeRange, lastUpdated }: Props) {
           </div>
         )}
 
-        <button className="relative p-1.5 rounded-md hover:bg-surface-2 transition-colors text-muted-foreground hover:text-foreground">
+        {/* Notification bell */}
+        <button
+          onClick={onOpenNotifications}
+          className="relative p-1.5 rounded-md hover:bg-surface-2 transition-colors text-muted-foreground hover:text-foreground"
+        >
           <Bell className="w-4 h-4" />
-          <span className="absolute -top-0.5 -right-0.5 w-2 h-2 bg-severity-critical rounded-full animate-subtle-pulse" />
+          {alertCount > 0 && (
+            <span className="absolute -top-1 -right-1 min-w-[16px] h-4 flex items-center justify-center bg-severity-critical text-[9px] text-foreground font-mono font-bold rounded-full px-1 animate-subtle-pulse">
+              {alertCount}
+            </span>
+          )}
         </button>
 
         <button className="w-7 h-7 rounded-full bg-primary/20 border border-primary/30 flex items-center justify-center">
