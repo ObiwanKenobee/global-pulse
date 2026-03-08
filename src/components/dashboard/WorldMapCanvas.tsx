@@ -1,8 +1,7 @@
-import { hotspots, systemOverlays, type Region } from '@/lib/mock-data';
+import { hotspots as defaultHotspots, systemOverlays, type Region } from '@/lib/mock-data';
 import { useState } from 'react';
 import { Layers, ZoomIn, ZoomOut, Maximize2 } from 'lucide-react';
 
-// Simple equirectangular projection for SVG world map
 function project(lat: number, lng: number, width: number, height: number): [number, number] {
   const x = ((lng + 180) / 360) * width;
   const y = ((90 - lat) / 180) * height;
@@ -16,7 +15,6 @@ const severityColor: Record<string, string> = {
   critical: 'hsl(0, 80%, 55%)',
 };
 
-// Simplified continent outlines (very rough for visual purposes)
 const continents = `
 M 90,55 L 95,45 L 100,42 L 108,42 L 115,38 L 125,35 L 135,38 L 140,42 L 145,48 L 148,55 L 150,62 L 148,70 L 140,75 L 130,78 L 120,80 L 110,78 L 100,72 L 95,65 Z
 M 155,40 L 170,35 L 180,32 L 195,30 L 210,28 L 225,25 L 240,22 L 255,20 L 270,22 L 285,28 L 295,35 L 300,42 L 305,50 L 300,55 L 290,52 L 280,48 L 270,45 L 260,42 L 250,38 L 240,35 L 230,32 L 220,30 L 210,32 L 200,35 L 190,38 L 180,42 L 170,45 L 162,45 Z
@@ -26,12 +24,24 @@ M 460,42 L 480,38 L 500,35 L 520,38 L 540,42 L 555,48 L 565,55 L 570,62 L 575,70
 M 580,85 L 600,78 L 620,75 L 640,78 L 655,85 L 660,92 L 655,100 L 640,105 L 620,108 L 600,105 L 590,98 L 585,92 Z
 `;
 
+// Cross-filter category to signal mapping
+const filterToSignalCategory: Record<string, string[]> = {
+  tension: [],
+  flood: ['Flood Probability', 'Storm Surge Risk'],
+  grid: ['Grid Instability'],
+  disease: ['Disease Risk', 'Cholera Risk'],
+  population: [],
+  infra: ['Transport Disruption', 'Grid Instability'],
+};
+
 interface Props {
   selectedRegion: Region | null;
   onSelectRegion: (r: Region) => void;
+  hotspots?: Region[];
+  activeFilter?: string | null;
 }
 
-export default function WorldMapCanvas({ selectedRegion, onSelectRegion }: Props) {
+export default function WorldMapCanvas({ selectedRegion, onSelectRegion, hotspots = defaultHotspots, activeFilter }: Props) {
   const [activeOverlays, setActiveOverlays] = useState<string[]>(['System Tension']);
   const [showLayerPanel, setShowLayerPanel] = useState(false);
   const mapW = 720;
@@ -42,6 +52,24 @@ export default function WorldMapCanvas({ selectedRegion, onSelectRegion }: Props
       prev.includes(overlay) ? prev.filter(o => o !== overlay) : [...prev, overlay]
     );
   };
+
+  // Determine which hotspots are highlighted by the active filter
+  const highlightedIds = new Set<string>();
+  if (activeFilter && filterToSignalCategory[activeFilter]) {
+    const cats = filterToSignalCategory[activeFilter];
+    if (cats.length === 0) {
+      // No specific category filter = highlight all
+      hotspots.forEach(h => highlightedIds.add(h.id));
+    } else {
+      hotspots.forEach(h => {
+        if (h.signals.some(s => cats.includes(s.category))) {
+          highlightedIds.add(h.id);
+        }
+      });
+    }
+  }
+
+  const hasFilter = activeFilter !== null && activeFilter !== undefined;
 
   return (
     <div className="relative flex-1 bg-surface-0 overflow-hidden rounded-lg border border-border">
@@ -59,7 +87,7 @@ export default function WorldMapCanvas({ selectedRegion, onSelectRegion }: Props
         <button className="w-8 h-8 flex items-center justify-center rounded-md bg-surface-2/90 backdrop-blur border border-border text-muted-foreground hover:text-foreground hover:bg-surface-3 transition-colors">
           <ZoomOut className="w-4 h-4" />
         </button>
-        <button className="w-8 h-8 flex items-center justify-center rounded-md bg-surface-2/90 backdrop-blur border border-border text-muted-foreground hover:text-foreground hover:bg-surface-3 transition-colors">
+        <button className="hidden sm:flex w-8 h-8 items-center justify-center rounded-md bg-surface-2/90 backdrop-blur border border-border text-muted-foreground hover:text-foreground hover:bg-surface-3 transition-colors">
           <Maximize2 className="w-4 h-4" />
         </button>
       </div>
@@ -94,8 +122,7 @@ export default function WorldMapCanvas({ selectedRegion, onSelectRegion }: Props
       </div>
 
       {/* SVG Map */}
-      <svg viewBox={`0 0 ${mapW} ${mapH}`} className="w-full h-full" style={{ minHeight: 350 }}>
-        {/* Background grid */}
+      <svg viewBox={`0 0 ${mapW} ${mapH}`} className="w-full h-full" style={{ minHeight: 250 }}>
         <defs>
           <pattern id="grid" width="36" height="40" patternUnits="userSpaceOnUse">
             <path d="M 36 0 L 0 0 0 40" fill="none" stroke="hsl(220, 15%, 12%)" strokeWidth="0.5" />
@@ -112,15 +139,17 @@ export default function WorldMapCanvas({ selectedRegion, onSelectRegion }: Props
             <stop offset="0%" stopColor="hsl(45, 90%, 52%)" stopOpacity="0.2" />
             <stop offset="100%" stopColor="hsl(45, 90%, 52%)" stopOpacity="0" />
           </radialGradient>
+          <radialGradient id="hotspot-glow-stable" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stopColor="hsl(145, 60%, 42%)" stopOpacity="0.15" />
+            <stop offset="100%" stopColor="hsl(145, 60%, 42%)" stopOpacity="0" />
+          </radialGradient>
         </defs>
 
         <rect width={mapW} height={mapH} fill="hsl(220, 20%, 7%)" />
         <rect width={mapW} height={mapH} fill="url(#grid)" />
 
-        {/* Continent outlines */}
         <path d={continents} fill="hsl(220, 16%, 14%)" stroke="hsl(220, 15%, 20%)" strokeWidth="0.5" opacity="0.6" />
 
-        {/* Latitude lines */}
         {[-60, -30, 0, 30, 60].map(lat => {
           const y = ((90 - lat) / 180) * mapH;
           return (
@@ -131,28 +160,26 @@ export default function WorldMapCanvas({ selectedRegion, onSelectRegion }: Props
           );
         })}
 
-        {/* Hotspot markers */}
         {hotspots.map(h => {
           const [x, y] = project(h.lat, h.lng, mapW, mapH);
           const isSelected = selectedRegion?.id === h.id;
           const color = severityColor[h.severity];
           const glowId = `hotspot-glow-${h.severity}`;
+          const isDimmed = hasFilter && !highlightedIds.has(h.id);
 
           return (
             <g
               key={h.id}
-              className="cursor-pointer"
+              className="cursor-pointer transition-opacity"
               onClick={() => onSelectRegion(h)}
+              opacity={isDimmed ? 0.2 : 1}
             >
-              {/* Glow area */}
               <circle cx={x} cy={y} r={isSelected ? 28 : 22} fill={`url(#${glowId})`} />
 
-              {/* Pulse ring */}
-              {(h.severity === 'critical' || h.severity === 'elevated') && (
+              {(h.severity === 'critical' || h.severity === 'elevated') && !isDimmed && (
                 <circle cx={x} cy={y} r="6" fill="none" stroke={color} strokeWidth="1" opacity="0.6" className="animate-hotspot-pulse" />
               )}
 
-              {/* Core dot */}
               <circle
                 cx={x} cy={y} r={isSelected ? 5 : 4}
                 fill={color}
@@ -160,7 +187,6 @@ export default function WorldMapCanvas({ selectedRegion, onSelectRegion }: Props
                 strokeWidth={isSelected ? 1.5 : 0}
               />
 
-              {/* Label */}
               <text
                 x={x + 8} y={y + 3}
                 fill="hsl(210, 20%, 80%)"
@@ -172,7 +198,6 @@ export default function WorldMapCanvas({ selectedRegion, onSelectRegion }: Props
                 {h.name}
               </text>
 
-              {/* Tension score badge */}
               <rect x={x + 8} y={y + 6} width={20} height={10} rx={3} fill={color} opacity={0.2} />
               <text x={x + 12} y={y + 13} fill={color} fontSize="6" fontFamily="JetBrains Mono" fontWeight="600">
                 {h.tensionScore}
@@ -182,18 +207,18 @@ export default function WorldMapCanvas({ selectedRegion, onSelectRegion }: Props
         })}
       </svg>
 
-      {/* Bottom legend bar */}
-      <div className="absolute bottom-3 left-3 right-3 z-10 flex items-center justify-between">
+      {/* Bottom legend */}
+      <div className="absolute bottom-3 left-3 right-3 z-10 flex items-center justify-between flex-wrap gap-2">
         <div className="flex items-center gap-4 px-3 py-1.5 rounded-md bg-surface-2/90 backdrop-blur border border-border">
           {(['stable', 'watch', 'elevated', 'critical'] as const).map(s => (
             <div key={s} className="flex items-center gap-1.5 text-[10px] text-muted-foreground">
               <span className="w-2 h-2 rounded-full" style={{ backgroundColor: severityColor[s] }} />
-              <span className="capitalize">{s}</span>
+              <span className="capitalize hidden sm:inline">{s}</span>
             </div>
           ))}
         </div>
         <div className="px-3 py-1.5 rounded-md bg-surface-2/90 backdrop-blur border border-border text-[10px] text-muted-foreground font-mono">
-          {hotspots.length} hotspots tracked
+          {hotspots.length} hotspots
         </div>
       </div>
     </div>

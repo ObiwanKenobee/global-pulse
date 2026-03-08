@@ -1,14 +1,15 @@
-import { globalMetrics, type MetricCard as MetricCardType } from '@/lib/mock-data';
-import { TrendingUp, TrendingDown, Minus } from 'lucide-react';
+import { type MetricCard as MetricCardType } from '@/lib/mock-data';
+import { TrendingUp, TrendingDown, Minus, ChevronDown, ChevronUp } from 'lucide-react';
+import { useState } from 'react';
 
-const severityBorderMap = {
+const severityBorderMap: Record<string, string> = {
   stable: 'border-severity-stable/20',
   watch: 'border-severity-watch/20',
   elevated: 'border-severity-elevated/20',
   critical: 'border-severity-critical/20',
 };
 
-const severityTextMap = {
+const severityTextMap: Record<string, string> = {
   stable: 'text-severity-stable',
   watch: 'text-severity-watch',
   elevated: 'text-severity-elevated',
@@ -31,7 +32,7 @@ function Sparkline({ data, severity }: { data: number[]; severity: string }) {
   };
 
   return (
-    <svg width={w} height={h} className="overflow-visible">
+    <svg width={w} height={h} className="overflow-visible shrink-0">
       <polyline
         points={points}
         fill="none"
@@ -45,15 +46,20 @@ function Sparkline({ data, severity }: { data: number[]; severity: string }) {
   );
 }
 
-function MetricCard({ metric }: { metric: MetricCardType }) {
+function MetricCard({ metric, onClick, isActive }: { metric: MetricCardType; onClick?: () => void; isActive?: boolean }) {
   const TrendIcon = metric.trend === 'up' ? TrendingUp : metric.trend === 'down' ? TrendingDown : Minus;
 
   return (
-    <div className={`flex flex-col gap-1.5 px-4 py-3 rounded-lg bg-surface-1 border ${severityBorderMap[metric.severity]} hover:bg-surface-2 transition-colors cursor-pointer min-w-[170px]`}>
+    <div
+      onClick={onClick}
+      className={`flex flex-col gap-1.5 px-4 py-3 rounded-lg bg-surface-1 border transition-all cursor-pointer min-w-[170px] ${severityBorderMap[metric.severity]} ${
+        isActive ? 'ring-1 ring-primary/50 glow-primary' : 'hover:bg-surface-2'
+      }`}
+    >
       <span className="text-[10px] uppercase tracking-widest text-muted-foreground font-medium">{metric.label}</span>
       <div className="flex items-end justify-between gap-3">
         <div>
-          <span className={`text-xl font-display font-bold ${severityTextMap[metric.severity]}`}>{metric.value}</span>
+          <span className={`text-xl font-display font-bold ${severityTextMap[metric.severity]} transition-all`}>{metric.value}</span>
           <div className={`flex items-center gap-1 mt-0.5 text-[11px] ${severityTextMap[metric.severity]}`}>
             <TrendIcon className="w-3 h-3" />
             <span>{metric.trendValue}</span>
@@ -65,13 +71,37 @@ function MetricCard({ metric }: { metric: MetricCardType }) {
   );
 }
 
-export default function ExecutiveSummaryStrip() {
+interface Props {
+  metrics: MetricCardType[];
+  activeFilter: string | null;
+  onFilterChange: (filter: string | null) => void;
+}
+
+export default function ExecutiveSummaryStrip({ metrics, activeFilter, onFilterChange }: Props) {
+  const [collapsed, setCollapsed] = useState(false);
+
   return (
-    <div className="px-4 py-2 bg-surface-0 border-b border-border overflow-x-auto shrink-0">
-      <div className="flex gap-3 min-w-max">
-        {globalMetrics.map(m => (
-          <MetricCard key={m.id} metric={m} />
-        ))}
+    <div className="bg-surface-0 border-b border-border shrink-0">
+      {/* Mobile collapse toggle */}
+      <button
+        onClick={() => setCollapsed(!collapsed)}
+        className="md:hidden w-full flex items-center justify-between px-4 py-2 text-[10px] uppercase tracking-widest text-muted-foreground font-medium"
+      >
+        <span>Executive Summary</span>
+        {collapsed ? <ChevronDown className="w-3 h-3" /> : <ChevronUp className="w-3 h-3" />}
+      </button>
+
+      <div className={`px-4 py-2 overflow-x-auto ${collapsed ? 'hidden md:block' : ''}`}>
+        <div className="flex gap-3 min-w-max">
+          {metrics.map(m => (
+            <MetricCard
+              key={m.id}
+              metric={m}
+              isActive={activeFilter === m.id}
+              onClick={() => onFilterChange(activeFilter === m.id ? null : m.id)}
+            />
+          ))}
+        </div>
       </div>
     </div>
   );

@@ -1,4 +1,4 @@
-import { allAlerts, type Alert } from '@/lib/mock-data';
+import { type Alert } from '@/lib/mock-data';
 import { AlertTriangle, AlertCircle, Info } from 'lucide-react';
 
 const severityIcon: Record<string, typeof AlertTriangle> = {
@@ -22,10 +22,20 @@ const severityBg: Record<string, string> = {
   stable: 'bg-surface-1 border-border',
 };
 
-function AlertRow({ alert }: { alert: Alert }) {
+// Cross-filter mapping from metric id to signal categories
+const filterToCategories: Record<string, string[]> = {
+  flood: ['Flood Probability', 'Storm Surge Risk'],
+  grid: ['Grid Instability'],
+  disease: ['Disease Risk', 'Cholera Risk'],
+  infra: ['Transport Disruption', 'Grid Instability'],
+};
+
+function AlertRow({ alert, dimmed }: { alert: Alert; dimmed?: boolean }) {
   const Icon = severityIcon[alert.severity];
   return (
-    <div className={`flex items-start gap-3 px-4 py-2.5 border-b ${severityBg[alert.severity]} hover:bg-surface-2 transition-colors cursor-pointer`}>
+    <div className={`flex items-start gap-3 px-4 py-2.5 border-b transition-all ${severityBg[alert.severity]} hover:bg-surface-2 cursor-pointer ${
+      dimmed ? 'opacity-20' : ''
+    }`}>
       <Icon className={`w-3.5 h-3.5 mt-0.5 shrink-0 ${severityText[alert.severity]}`} />
       <div className="flex-1 min-w-0">
         <p className="text-xs text-foreground font-medium truncate">{alert.title}</p>
@@ -40,8 +50,16 @@ function AlertRow({ alert }: { alert: Alert }) {
   );
 }
 
-export default function AlertTicker() {
-  const criticalCount = allAlerts.filter(a => a.severity === 'critical').length;
+interface Props {
+  alerts: Alert[];
+  activeFilter?: string | null;
+}
+
+export default function AlertTicker({ alerts, activeFilter }: Props) {
+  const criticalCount = alerts.filter(a => a.severity === 'critical').length;
+
+  // Determine which alerts match the filter
+  const filterCats = activeFilter ? filterToCategories[activeFilter] : null;
 
   return (
     <div className="bg-surface-1 border border-border rounded-lg overflow-hidden flex flex-col h-full">
@@ -51,15 +69,17 @@ export default function AlertTicker() {
           <span className="text-[10px] uppercase tracking-widest text-muted-foreground font-medium">Live Alerts</span>
         </div>
         {criticalCount > 0 && (
-          <span className="text-[10px] bg-severity-critical/20 text-severity-critical px-2 py-0.5 rounded-full font-mono font-bold">
+          <span className="text-[10px] bg-severity-critical/20 text-severity-critical px-2 py-0.5 rounded-full font-mono font-bold animate-subtle-pulse">
             {criticalCount} critical
           </span>
         )}
       </div>
       <div className="flex-1 overflow-y-auto">
-        {allAlerts.map(a => (
-          <AlertRow key={a.id} alert={a} />
-        ))}
+        {alerts.map(a => {
+          // Dim alerts that don't match the active filter
+          const dimmed = filterCats ? !filterCats.some(cat => a.title.toLowerCase().includes(cat.toLowerCase().split(' ')[0])) : false;
+          return <AlertRow key={a.id} alert={a} dimmed={dimmed} />;
+        })}
       </div>
     </div>
   );
