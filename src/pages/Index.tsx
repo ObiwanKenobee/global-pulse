@@ -4,6 +4,7 @@ import { useSimulation, type TimeRange } from '@/hooks/use-simulation';
 import { useSwipe } from '@/hooks/use-swipe';
 import { useTheme } from '@/hooks/use-theme';
 import { useSettings } from '@/hooks/use-settings';
+import { useAlertNotifications } from '@/hooks/use-alert-notifications';
 import TopCommandBar from '@/components/dashboard/TopCommandBar';
 import ExecutiveSummaryStrip from '@/components/dashboard/ExecutiveSummaryStrip';
 import WorldMapCanvas from '@/components/dashboard/WorldMapCanvas';
@@ -36,6 +37,7 @@ export default function Index() {
   const { theme, toggleTheme } = useTheme();
   const { settings, toggleSetting } = useSettings();
   const { metrics, hotspots, alerts, lastUpdated } = useSimulation(timeRange, settings.autoRefresh);
+  useAlertNotifications(alerts, settings.criticalAlerts);
 
   const handleSelectRegion = useCallback((r: Region) => {
     const live = hotspots.find(h => h.id === r.id) || r;
