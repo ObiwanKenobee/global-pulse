@@ -1,6 +1,6 @@
 import { Activity, TrendingUp, TrendingDown, BarChart3 } from 'lucide-react';
 
-const regionStats = [
+const regionStats: { name: string; tension: number; trend: 'up' | 'down' | 'stable'; alerts: number; signals: number }[] = [
   { name: 'Dhaka Metropolitan', tension: 89, trend: 'up' as const, alerts: 1, signals: 2 },
   { name: 'Nairobi Basin', tension: 84, trend: 'up' as const, alerts: 2, signals: 4 },
   { name: 'Black Sea Region', tension: 76, trend: 'stable' as const, alerts: 1, signals: 2 },
