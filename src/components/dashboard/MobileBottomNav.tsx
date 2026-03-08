@@ -1,12 +1,19 @@
-import { Map, AlertTriangle, BarChart3, Settings } from 'lucide-react';
+import { Map, AlertTriangle, BarChart3, Settings, MoreHorizontal, Rss, GitCompareArrows, Download } from 'lucide-react';
 import { type DashboardView } from './DashboardSidebar';
 import { cn } from '@/lib/utils';
+import { useState } from 'react';
 
-const navItems: { key: DashboardView; label: string; icon: typeof Map }[] = [
+const primaryNav: { key: DashboardView; label: string; icon: typeof Map }[] = [
   { key: 'overview', label: 'Overview', icon: Map },
   { key: 'alerts', label: 'Alerts', icon: AlertTriangle },
   { key: 'analytics', label: 'Analytics', icon: BarChart3 },
   { key: 'settings', label: 'Settings', icon: Settings },
+];
+
+const moreNav: { key: DashboardView; label: string; icon: typeof Map }[] = [
+  { key: 'feeds', label: 'Feed Status', icon: Rss },
+  { key: 'compare', label: 'Compare', icon: GitCompareArrows },
+  { key: 'export', label: 'Export', icon: Download },
 ];
 
 interface Props {
