@@ -1,6 +1,8 @@
 import { hotspots as defaultHotspots, systemOverlays, type Region } from '@/lib/mock-data';
+import { infrastructureAssets, assetTypeConfig, statusColorMap, type AssetType, type InfrastructureAsset } from '@/lib/infrastructure-data';
 import { useState } from 'react';
 import { Layers, ZoomIn, ZoomOut, Maximize2 } from 'lucide-react';
+import LayerControlPanel, { useLayerState, type LayerState } from './LayerControlPanel';
 
 function project(lat: number, lng: number, width: number, height: number): [number, number] {
   const x = ((lng + 180) / 360) * width;
@@ -33,6 +35,51 @@ const filterToSignalCategory: Record<string, string[]> = {
   infra: ['Transport Disruption', 'Grid Instability'],
 };
 
+const mapStyleConfig: Record<LayerState['mapStyle'], { bg: string; land: string; landStroke: string; grid: string }> = {
+  dark: {
+    bg: 'hsl(var(--map-bg))',
+    land: 'hsl(var(--map-land))',
+    landStroke: 'hsl(var(--map-land-stroke))',
+    grid: 'hsl(var(--map-grid))',
+  },
+  satellite: {
+    bg: 'hsl(210, 30%, 12%)',
+    land: 'hsl(140, 25%, 22%)',
+    landStroke: 'hsl(140, 20%, 30%)',
+    grid: 'hsl(210, 20%, 18%)',
+  },
+  terrain: {
+    bg: 'hsl(40, 15%, 88%)',
+    land: 'hsl(90, 20%, 70%)',
+    landStroke: 'hsl(90, 15%, 55%)',
+    grid: 'hsl(40, 10%, 80%)',
+  },
+};
+
+// Asset shape renderers
+function AssetMarker({ asset, x, y, onClick }: { asset: InfrastructureAsset; x: number; y: number; onClick: () => void }) {
+  const statusColor = statusColorMap[asset.status];
+  const size = 3;
+
+  return (
+    <g className="cursor-pointer" onClick={onClick}>
+      {/* Status ring */}
+      <circle cx={x} cy={y} r={size + 1.5} fill="none" stroke={statusColor} strokeWidth="0.8" opacity="0.5" />
+      {/* Marker */}
+      <rect x={x - size} y={y - size} width={size * 2} height={size * 2} rx={1} fill={statusColor} opacity="0.85" />
+      {/* Label on hover — always show for disrupted/offline */}
+      {(asset.status === 'disrupted' || asset.status === 'offline') && (
+        <>
+          <rect x={x + 6} y={y - 6} width={Math.max(asset.name.length * 3.5, 40)} height={12} rx={2} fill="hsl(var(--surface-2))" stroke={statusColor} strokeWidth="0.5" opacity="0.95" />
+          <text x={x + 8} y={y + 2} fill={statusColor} fontSize="5.5" fontFamily="Inter" fontWeight="500">
+            {asset.name}
+          </text>
+        </>
+      )}
+    </g>
+  );
+}
+
 interface Props {
   selectedRegion: Region | null;
   onSelectRegion: (r: Region) => void;
@@ -42,16 +89,14 @@ interface Props {
 }
 
 export default function WorldMapCanvas({ selectedRegion, onSelectRegion, hotspots = defaultHotspots, activeFilter, animationEffects = true }: Props) {
-  const [activeOverlays, setActiveOverlays] = useState<string[]>(['System Tension']);
+  const {
+    layerState, toggleOverlay, setOpacity, toggleAssetType,
+    setMapStyle, toggleCompareMode, setCompareLayer, toggleInfrastructure,
+  } = useLayerState();
   const [showLayerPanel, setShowLayerPanel] = useState(false);
+  const [hoveredAsset, setHoveredAsset] = useState<InfrastructureAsset | null>(null);
   const mapW = 720;
   const mapH = 400;
-
-  const toggleOverlay = (overlay: string) => {
-    setActiveOverlays(prev =>
-      prev.includes(overlay) ? prev.filter(o => o !== overlay) : [...prev, overlay]
-    );
-  };
 
   const highlightedIds = new Set<string>();
   if (activeFilter && filterToSignalCategory[activeFilter]) {
@@ -68,12 +113,27 @@ export default function WorldMapCanvas({ selectedRegion, onSelectRegion, hotspot
   }
 
   const hasFilter = activeFilter !== null && activeFilter !== undefined;
+  const styleConfig = mapStyleConfig[layerState.mapStyle];
+
+  // Filter infrastructure assets by active types
+  const visibleAssets = layerState.showInfrastructure
+    ? infrastructureAssets.filter(a =>
+        layerState.activeAssetTypes.length === 0 || layerState.activeAssetTypes.includes(a.type)
+      )
+    : [];
 
   return (
     <div className="relative flex-1 bg-surface-0 overflow-hidden rounded-lg border border-border">
       {/* Map controls */}
       <div className="absolute top-3 left-3 z-20 flex flex-col gap-1.5">
-        <button onClick={() => setShowLayerPanel(!showLayerPanel)} className="w-8 h-8 flex items-center justify-center rounded-md bg-surface-2/90 backdrop-blur border border-border text-muted-foreground hover:text-foreground hover:bg-surface-3 transition-colors">
+        <button
+          onClick={() => setShowLayerPanel(!showLayerPanel)}
+          className={`w-8 h-8 flex items-center justify-center rounded-md backdrop-blur border transition-colors ${
+            showLayerPanel
+              ? 'bg-primary/20 border-primary/30 text-primary'
+              : 'bg-surface-2/90 border-border text-muted-foreground hover:text-foreground hover:bg-surface-3'
+          }`}
+        >
           <Layers className="w-4 h-4" />
         </button>
         <button className="w-8 h-8 flex items-center justify-center rounded-md bg-surface-2/90 backdrop-blur border border-border text-muted-foreground hover:text-foreground hover:bg-surface-3 transition-colors">
@@ -87,35 +147,45 @@ export default function WorldMapCanvas({ selectedRegion, onSelectRegion, hotspot
         </button>
       </div>
 
-      {/* Layer panel */}
+      {/* Enhanced Layer Control Panel */}
       {showLayerPanel && (
-        <div className="absolute top-3 left-14 z-20 w-52 rounded-lg bg-surface-2/95 backdrop-blur border border-border p-3 animate-slide-in-right">
-          <span className="text-[10px] uppercase tracking-widest text-muted-foreground font-medium">Overlays</span>
-          <div className="mt-2 flex flex-col gap-1.5">
-            {systemOverlays.map(o => (
-              <label key={o} className="flex items-center gap-2 text-xs cursor-pointer hover:text-foreground text-secondary-foreground">
-                <input type="checkbox" checked={activeOverlays.includes(o)} onChange={() => toggleOverlay(o)} className="w-3 h-3 rounded accent-primary" />
-                {o}
-              </label>
-            ))}
-          </div>
-        </div>
+        <LayerControlPanel
+          layerState={layerState}
+          onToggleOverlay={toggleOverlay}
+          onSetOpacity={setOpacity}
+          onToggleAssetType={toggleAssetType}
+          onSetMapStyle={setMapStyle}
+          onToggleCompareMode={toggleCompareMode}
+          onSetCompareLayer={setCompareLayer}
+          onToggleInfrastructure={toggleInfrastructure}
+          onClose={() => setShowLayerPanel(false)}
+        />
       )}
 
       {/* Active overlays chips */}
       <div className="absolute top-3 right-3 z-20 flex gap-1.5 flex-wrap justify-end max-w-[200px]">
-        {activeOverlays.map(o => (
+        {layerState.activeOverlays.map(o => (
           <span key={o} className="px-2 py-0.5 rounded-full bg-primary/15 text-primary border border-primary/20 text-[10px] font-medium">
             {o}
           </span>
         ))}
+        {layerState.showInfrastructure && (
+          <span className="px-2 py-0.5 rounded-full bg-severity-watch/15 text-severity-watch border border-severity-watch/20 text-[10px] font-medium">
+            Infrastructure
+          </span>
+        )}
+        {layerState.compareMode && (
+          <span className="px-2 py-0.5 rounded-full bg-severity-elevated/15 text-severity-elevated border border-severity-elevated/20 text-[10px] font-medium">
+            Compare
+          </span>
+        )}
       </div>
 
       {/* SVG Map */}
       <svg viewBox={`0 0 ${mapW} ${mapH}`} className="w-full h-full" style={{ minHeight: 250 }}>
         <defs>
           <pattern id="grid" width="36" height="40" patternUnits="userSpaceOnUse">
-            <path d="M 36 0 L 0 0 0 40" fill="none" stroke="hsl(var(--map-grid))" strokeWidth="0.5" />
+            <path d="M 36 0 L 0 0 0 40" fill="none" stroke={styleConfig.grid} strokeWidth="0.5" />
           </pattern>
           {(['critical', 'elevated', 'watch', 'stable'] as const).map(sev => (
             <radialGradient key={sev} id={`hotspot-glow-${sev}`} cx="50%" cy="50%" r="50%">
@@ -125,9 +195,9 @@ export default function WorldMapCanvas({ selectedRegion, onSelectRegion, hotspot
           ))}
         </defs>
 
-        <rect width={mapW} height={mapH} fill="hsl(var(--map-bg))" />
+        <rect width={mapW} height={mapH} fill={styleConfig.bg} />
         <rect width={mapW} height={mapH} fill="url(#grid)" />
-        <path d={continents} fill="hsl(var(--map-land))" stroke="hsl(var(--map-land-stroke))" strokeWidth="0.5" opacity="0.6" />
+        <path d={continents} fill={styleConfig.land} stroke={styleConfig.landStroke} strokeWidth="0.5" opacity="0.6" />
 
         {[-60, -30, 0, 30, 60].map(lat => {
           const y = ((90 - lat) / 180) * mapH;
@@ -139,6 +209,18 @@ export default function WorldMapCanvas({ selectedRegion, onSelectRegion, hotspot
           );
         })}
 
+        {/* Compare mode divider */}
+        {layerState.compareMode && (
+          <g>
+            <line x1={mapW / 2} y1={0} x2={mapW / 2} y2={mapH} stroke="hsl(var(--primary))" strokeWidth="1.5" strokeDasharray="6,3" />
+            <rect x={mapW / 2 - 30} y={2} width={60} height={12} rx={4} fill="hsl(var(--primary))" opacity="0.2" />
+            <text x={mapW / 2} y={10} fill="hsl(var(--primary))" fontSize="6" fontFamily="Inter" fontWeight="600" textAnchor="middle">
+              COMPARE
+            </text>
+          </g>
+        )}
+
+        {/* Hotspots */}
         {hotspots.map(h => {
           const [x, y] = project(h.lat, h.lng, mapW, mapH);
           const isSelected = selectedRegion?.id === h.id;
@@ -163,7 +245,67 @@ export default function WorldMapCanvas({ selectedRegion, onSelectRegion, hotspot
             </g>
           );
         })}
+
+        {/* Infrastructure Assets */}
+        {visibleAssets.map(asset => {
+          const [x, y] = project(asset.lat, asset.lng, mapW, mapH);
+          return (
+            <AssetMarker
+              key={asset.id}
+              asset={asset}
+              x={x}
+              y={y}
+              onClick={() => setHoveredAsset(hoveredAsset?.id === asset.id ? null : asset)}
+            />
+          );
+        })}
       </svg>
+
+      {/* Asset detail tooltip */}
+      {hoveredAsset && (
+        <div className="absolute bottom-16 left-1/2 -translate-x-1/2 z-30 w-72 rounded-lg bg-surface-2/95 backdrop-blur-md border border-border p-3 animate-scale-in">
+          <div className="flex items-center justify-between mb-2">
+            <div className="flex items-center gap-2">
+              <span className="text-sm">{assetTypeConfig[hoveredAsset.type].icon}</span>
+              <span className="text-xs font-display font-semibold text-foreground">{hoveredAsset.name}</span>
+            </div>
+            <button onClick={() => setHoveredAsset(null)} className="text-muted-foreground hover:text-foreground text-xs">✕</button>
+          </div>
+          <div className="grid grid-cols-2 gap-2 text-[11px]">
+            <div>
+              <span className="text-muted-foreground">Status</span>
+              <div className="flex items-center gap-1.5 mt-0.5">
+                <span className="w-2 h-2 rounded-full" style={{ backgroundColor: statusColorMap[hoveredAsset.status] }} />
+                <span className="capitalize font-medium" style={{ color: statusColorMap[hoveredAsset.status] }}>{hoveredAsset.status}</span>
+              </div>
+            </div>
+            <div>
+              <span className="text-muted-foreground">Capacity</span>
+              <div className="mt-0.5 font-mono text-foreground">{hoveredAsset.capacity}</div>
+            </div>
+            <div>
+              <span className="text-muted-foreground">Last Checked</span>
+              <div className="mt-0.5 font-mono text-foreground">{hoveredAsset.lastChecked}</div>
+            </div>
+            <div>
+              <span className="text-muted-foreground">Type</span>
+              <div className="mt-0.5 text-foreground">{assetTypeConfig[hoveredAsset.type].label}</div>
+            </div>
+          </div>
+          {hoveredAsset.exposedTo.length > 0 && (
+            <div className="mt-2 pt-2 border-t border-border/50">
+              <span className="text-[9px] uppercase tracking-widest text-muted-foreground">Exposed To</span>
+              <div className="flex flex-wrap gap-1 mt-1">
+                {hoveredAsset.exposedTo.map(risk => (
+                  <span key={risk} className="px-1.5 py-0.5 rounded text-[9px] bg-severity-elevated/10 text-severity-elevated border border-severity-elevated/20">
+                    {risk}
+                  </span>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+      )}
 
       {/* Bottom legend */}
       <div className="absolute bottom-3 left-3 right-3 z-10 flex items-center justify-between flex-wrap gap-2">
@@ -175,8 +317,15 @@ export default function WorldMapCanvas({ selectedRegion, onSelectRegion, hotspot
             </div>
           ))}
         </div>
-        <div className="px-3 py-1.5 rounded-md bg-surface-2/90 backdrop-blur border border-border text-[10px] text-muted-foreground font-mono">
-          {hotspots.length} hotspots
+        <div className="flex items-center gap-2">
+          {visibleAssets.length > 0 && (
+            <div className="px-3 py-1.5 rounded-md bg-surface-2/90 backdrop-blur border border-border text-[10px] text-muted-foreground font-mono">
+              {visibleAssets.length} assets
+            </div>
+          )}
+          <div className="px-3 py-1.5 rounded-md bg-surface-2/90 backdrop-blur border border-border text-[10px] text-muted-foreground font-mono">
+            {hotspots.length} hotspots
+          </div>
         </div>
       </div>
     </div>
