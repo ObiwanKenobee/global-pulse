@@ -133,8 +133,8 @@ export default function FeedStatusPanel() {
                   {cfg.label}
                 </span>
               </div>
-              <span className={`text-xs font-mono text-right ${latencyColor(feed.latency)}`}>
-                {feed.status === 'offline' ? '—' : `${feed.latency}ms`}
+              <span className={`text-xs font-mono text-right transition-colors duration-500 ${latencyColor(feed.latency)}`}>
+                {feed.status === 'offline' ? '—' : <LatencyValue value={feed.latency} />}
               </span>
               <span className={`text-xs font-mono text-right ${feed.uptime >= 99 ? 'text-severity-stable' : feed.uptime >= 95 ? 'text-severity-watch' : 'text-severity-critical'}`}>
                 {feed.uptime}%
