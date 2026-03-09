@@ -165,7 +165,7 @@ export default function Index() {
                 animationEffects={settings.animationEffects}
               />
             </div>
-            <div className="w-[280px] shrink-0 hidden xl:block">
+            <div className="w-[280px] shrink-0 hidden xl:block" data-tour="alerts">
               <AlertTicker alerts={alerts} activeFilter={activeFilter} />
             </div>
           </div>
