@@ -46,18 +46,45 @@ function latencyColor(ms: number): string {
   return 'text-severity-elevated';
 }
 
+function LatencyValue({ value }: { value: number }) {
+  const [display, setDisplay] = useState(value);
+  useEffect(() => {
+    const start = display;
+    const diff = value - start;
+    if (diff === 0) return;
+    const duration = 400;
+    const startTime = performance.now();
+    let raf: number;
+    const tick = (now: number) => {
+      const elapsed = now - startTime;
+      const progress = Math.min(elapsed / duration, 1);
+      setDisplay(Math.round(start + diff * progress));
+      if (progress < 1) raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [value]);
+  return <>{display}ms</>;
+}
+
 export default function FeedStatusPanel() {
   const [feeds, setFeeds] = useState(initialFeeds);
 
-  // Simulate latency jitter every 5s
+  // Simulate WebSocket-like latency updates every 2s
   useEffect(() => {
     const interval = setInterval(() => {
       setFeeds(prev => prev.map(f => {
         if (f.status === 'offline') return f;
-        const jitter = f.latency + Math.round((Math.random() - 0.5) * f.latency * 0.3);
-        return { ...f, latency: Math.max(10, jitter) };
+        const jitter = f.latency + Math.round((Math.random() - 0.5) * f.latency * 0.4);
+        const newLatency = Math.max(10, jitter);
+        // Occasionally flip status
+        let newStatus = f.status;
+        const roll = Math.random();
+        if (f.status === 'online' && roll < 0.01) newStatus = 'degraded';
+        else if (f.status === 'degraded' && roll < 0.05) newStatus = 'online';
+        return { ...f, latency: newLatency, status: newStatus };
       }));
-    }, 5000);
+    }, 2000);
     return () => clearInterval(interval);
   }, []);
 
@@ -127,8 +154,8 @@ export default function FeedStatusPanel() {
                   {cfg.label}
                 </span>
               </div>
-              <span className={`text-xs font-mono text-right ${latencyColor(feed.latency)}`}>
-                {feed.status === 'offline' ? '—' : `${feed.latency}ms`}
+              <span className={`text-xs font-mono text-right transition-colors duration-500 ${latencyColor(feed.latency)}`}>
+                {feed.status === 'offline' ? '—' : <LatencyValue value={feed.latency} />}
               </span>
               <span className={`text-xs font-mono text-right ${feed.uptime >= 99 ? 'text-severity-stable' : feed.uptime >= 95 ? 'text-severity-watch' : 'text-severity-critical'}`}>
                 {feed.uptime}%
