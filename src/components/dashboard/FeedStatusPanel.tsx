@@ -46,6 +46,27 @@ function latencyColor(ms: number): string {
   return 'text-severity-elevated';
 }
 
+function LatencyValue({ value }: { value: number }) {
+  const [display, setDisplay] = useState(value);
+  useEffect(() => {
+    const start = display;
+    const diff = value - start;
+    if (diff === 0) return;
+    const duration = 400;
+    const startTime = performance.now();
+    let raf: number;
+    const tick = (now: number) => {
+      const elapsed = now - startTime;
+      const progress = Math.min(elapsed / duration, 1);
+      setDisplay(Math.round(start + diff * progress));
+      if (progress < 1) raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [value]);
+  return <>{display}ms</>;
+}
+
 export default function FeedStatusPanel() {
   const [feeds, setFeeds] = useState(initialFeeds);
 

@@ -22,6 +22,7 @@ import SettingsView from '@/components/dashboard/views/SettingsView';
 import CompareView from '@/components/dashboard/views/CompareView';
 import ExportView from '@/components/dashboard/views/ExportView';
 import FeedStatusPanel from '@/components/dashboard/FeedStatusPanel';
+import KeyboardShortcutGuide from '@/components/dashboard/KeyboardShortcutGuide';
 import { AlertTriangle } from 'lucide-react';
 
 const mobileTabs = ['map', 'alerts', 'insights'] as const;
