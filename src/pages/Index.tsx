@@ -187,7 +187,7 @@ export default function Index() {
         )}
       </div>
 
-      <div className="hidden md:block">
+      <div className="hidden md:block" data-tour="insights">
         <InsightWidgets />
       </div>
     </>
