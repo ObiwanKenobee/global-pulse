@@ -49,15 +49,21 @@ function latencyColor(ms: number): string {
 export default function FeedStatusPanel() {
   const [feeds, setFeeds] = useState(initialFeeds);
 
-  // Simulate latency jitter every 5s
+  // Simulate WebSocket-like latency updates every 2s
   useEffect(() => {
     const interval = setInterval(() => {
       setFeeds(prev => prev.map(f => {
         if (f.status === 'offline') return f;
-        const jitter = f.latency + Math.round((Math.random() - 0.5) * f.latency * 0.3);
-        return { ...f, latency: Math.max(10, jitter) };
+        const jitter = f.latency + Math.round((Math.random() - 0.5) * f.latency * 0.4);
+        const newLatency = Math.max(10, jitter);
+        // Occasionally flip status
+        let newStatus = f.status;
+        const roll = Math.random();
+        if (f.status === 'online' && roll < 0.01) newStatus = 'degraded';
+        else if (f.status === 'degraded' && roll < 0.05) newStatus = 'online';
+        return { ...f, latency: newLatency, status: newStatus };
       }));
-    }, 5000);
+    }, 2000);
     return () => clearInterval(interval);
   }, []);
 
