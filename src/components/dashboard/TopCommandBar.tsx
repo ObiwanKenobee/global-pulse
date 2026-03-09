@@ -74,7 +74,7 @@ export default function TopCommandBar({ timeRange, lastUpdated, onOpenSearch, on
       >
         <Search className="w-4 h-4" />
       </button>
-      <div className="hidden lg:flex items-center">
+      <div className="hidden lg:flex items-center" data-tour="search">
         <button
           onClick={onOpenSearch}
           className="flex items-center gap-2 px-3 py-1.5 rounded-md bg-surface-2 border border-border text-xs text-muted-foreground hover:text-foreground hover:border-primary/30 transition-colors min-w-[280px]"
