@@ -67,6 +67,7 @@ export default function KeyboardShortcutGuide({ onToggleNotifications, onClosePa
   }, [handler]);
 
   return (
+    <>
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogContent className="sm:max-w-md bg-surface-1 border-border">
         <DialogHeader>
