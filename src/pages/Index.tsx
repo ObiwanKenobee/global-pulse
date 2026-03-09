@@ -156,13 +156,15 @@ export default function Index() {
           mobileTab !== 'map' ? 'hidden md:flex' : ''
         }`}>
           <div className="flex-1 flex gap-3 min-h-0">
-            <WorldMapCanvas
-              selectedRegion={selectedRegion}
-              onSelectRegion={handleSelectRegion}
-              hotspots={hotspots}
-              activeFilter={activeFilter}
-              animationEffects={settings.animationEffects}
-            />
+            <div data-tour="map" className="flex-1 min-h-0">
+              <WorldMapCanvas
+                selectedRegion={selectedRegion}
+                onSelectRegion={handleSelectRegion}
+                hotspots={hotspots}
+                activeFilter={activeFilter}
+                animationEffects={settings.animationEffects}
+              />
+            </div>
             <div className="w-[280px] shrink-0 hidden xl:block">
               <AlertTicker alerts={alerts} activeFilter={activeFilter} />
             </div>
