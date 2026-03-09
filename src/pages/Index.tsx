@@ -231,6 +231,9 @@ export default function Index() {
           alerts={alerts}
         />
 
+        {/* Onboarding Tour */}
+        <OnboardingTour />
+
         {/* Keyboard Shortcut Guide */}
         <KeyboardShortcutGuide
           onToggleNotifications={() => setNotificationsOpen(prev => !prev)}
