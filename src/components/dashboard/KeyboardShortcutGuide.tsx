@@ -1,4 +1,4 @@
-import { useEffect, useState, useCallback } from 'react';
+import { useEffect, useState, useCallback, useRef } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Keyboard } from 'lucide-react';
 
@@ -67,6 +67,7 @@ export default function KeyboardShortcutGuide({ onToggleNotifications, onClosePa
   }, [handler]);
 
   return (
+    <>
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogContent className="sm:max-w-md bg-surface-1 border-border">
         <DialogHeader>
@@ -97,5 +98,49 @@ export default function KeyboardShortcutGuide({ onToggleNotifications, onClosePa
         </p>
       </DialogContent>
     </Dialog>
+
+    {/* Floating hint badge */}
+    <ShortcutHintBadge />
+  </>
+  );
+}
+
+function ShortcutHintBadge() {
+  const [visible, setVisible] = useState(false);
+  const [fading, setFading] = useState(false);
+  const shown = useRef(false);
+
+  useEffect(() => {
+    if (shown.current) return;
+    const alreadySeen = sessionStorage.getItem('shortcut-hint-seen');
+    if (alreadySeen) return;
+    shown.current = true;
+    sessionStorage.setItem('shortcut-hint-seen', '1');
+
+    const showTimer = setTimeout(() => setVisible(true), 1500);
+    const fadeTimer = setTimeout(() => setFading(true), 5500);
+    const hideTimer = setTimeout(() => setVisible(false), 6000);
+
+    return () => {
+      clearTimeout(showTimer);
+      clearTimeout(fadeTimer);
+      clearTimeout(hideTimer);
+    };
+  }, []);
+
+  if (!visible) return null;
+
+  return (
+    <div
+      className={`fixed bottom-20 right-4 z-50 flex items-center gap-2 px-3 py-2 rounded-lg border border-border bg-surface-1/95 backdrop-blur-sm shadow-lg transition-all duration-500 ${
+        fading ? 'opacity-0 translate-y-2' : 'opacity-100 translate-y-0 animate-fade-in'
+      }`}
+    >
+      <span className="text-xs text-muted-foreground">Press</span>
+      <kbd className="inline-flex items-center justify-center min-w-[24px] h-6 px-1.5 text-xs font-mono font-medium rounded border border-border bg-surface-2 text-foreground shadow-sm">
+        ?
+      </kbd>
+      <span className="text-xs text-muted-foreground">for shortcuts</span>
+    </div>
   );
 }
