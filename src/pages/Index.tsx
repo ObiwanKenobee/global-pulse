@@ -23,6 +23,7 @@ import CompareView from '@/components/dashboard/views/CompareView';
 import ExportView from '@/components/dashboard/views/ExportView';
 import FeedStatusPanel from '@/components/dashboard/FeedStatusPanel';
 import KeyboardShortcutGuide from '@/components/dashboard/KeyboardShortcutGuide';
+import OnboardingTour from '@/components/dashboard/OnboardingTour';
 import { AlertTriangle } from 'lucide-react';
 
 const mobileTabs = ['map', 'alerts', 'insights'] as const;
@@ -116,7 +117,9 @@ export default function Index() {
 
   const renderOverview = () => (
     <>
-      <ExecutiveSummaryStrip metrics={metrics} activeFilter={activeFilter} onFilterChange={setActiveFilter} />
+      <div data-tour="summary">
+        <ExecutiveSummaryStrip metrics={metrics} activeFilter={activeFilter} onFilterChange={setActiveFilter} />
+      </div>
 
       {/* Mobile tab bar */}
       <div className="md:hidden flex border-b border-border bg-surface-1 shrink-0">
@@ -153,14 +156,16 @@ export default function Index() {
           mobileTab !== 'map' ? 'hidden md:flex' : ''
         }`}>
           <div className="flex-1 flex gap-3 min-h-0">
-            <WorldMapCanvas
-              selectedRegion={selectedRegion}
-              onSelectRegion={handleSelectRegion}
-              hotspots={hotspots}
-              activeFilter={activeFilter}
-              animationEffects={settings.animationEffects}
-            />
-            <div className="w-[280px] shrink-0 hidden xl:block">
+            <div data-tour="map" className="flex-1 min-h-0">
+              <WorldMapCanvas
+                selectedRegion={selectedRegion}
+                onSelectRegion={handleSelectRegion}
+                hotspots={hotspots}
+                activeFilter={activeFilter}
+                animationEffects={settings.animationEffects}
+              />
+            </div>
+            <div className="w-[280px] shrink-0 hidden xl:block" data-tour="alerts">
               <AlertTicker alerts={alerts} activeFilter={activeFilter} />
             </div>
           </div>
@@ -182,7 +187,7 @@ export default function Index() {
         )}
       </div>
 
-      <div className="hidden md:block">
+      <div className="hidden md:block" data-tour="insights">
         <InsightWidgets />
       </div>
     </>
@@ -225,6 +230,9 @@ export default function Index() {
           onClose={() => setNotificationsOpen(false)}
           alerts={alerts}
         />
+
+        {/* Onboarding Tour */}
+        <OnboardingTour />
 
         {/* Keyboard Shortcut Guide */}
         <KeyboardShortcutGuide

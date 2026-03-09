@@ -23,6 +23,7 @@ interface Props {
 export default function DashboardSidebar({ activeView, onViewChange, collapsed, onToggleCollapse }: Props) {
   return (
     <aside
+      data-tour="sidebar"
       className={cn(
         'hidden md:flex flex-col shrink-0 bg-sidebar border-r border-sidebar-border transition-all duration-200 ease-in-out z-30',
         collapsed ? 'w-14' : 'w-48'
