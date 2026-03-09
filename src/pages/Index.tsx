@@ -225,6 +225,9 @@ export default function Index() {
           onClose={() => setNotificationsOpen(false)}
           alerts={alerts}
         />
+
+        {/* Keyboard Shortcut Guide */}
+        <KeyboardShortcutGuide />
       </div>
 
       {/* Mobile bottom navigation */}
