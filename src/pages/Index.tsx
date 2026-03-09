@@ -117,7 +117,9 @@ export default function Index() {
 
   const renderOverview = () => (
     <>
-      <ExecutiveSummaryStrip metrics={metrics} activeFilter={activeFilter} onFilterChange={setActiveFilter} />
+      <div data-tour="summary">
+        <ExecutiveSummaryStrip metrics={metrics} activeFilter={activeFilter} onFilterChange={setActiveFilter} />
+      </div>
 
       {/* Mobile tab bar */}
       <div className="md:hidden flex border-b border-border bg-surface-1 shrink-0">
