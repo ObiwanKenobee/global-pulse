@@ -227,7 +227,22 @@ export default function Index() {
         />
 
         {/* Keyboard Shortcut Guide */}
-        <KeyboardShortcutGuide />
+        <KeyboardShortcutGuide
+          onToggleNotifications={() => setNotificationsOpen(prev => !prev)}
+          onClosePanel={() => {
+            if (notificationsOpen) setNotificationsOpen(false);
+            else if (selectedRegion) setSelectedRegion(null);
+            else if (searchOpen) setSearchOpen(false);
+          }}
+          onNavigateRegion={(dir) => {
+            if (hotspots.length === 0) return;
+            const currentIdx = selectedRegion ? hotspots.findIndex(h => h.id === selectedRegion.id) : -1;
+            const nextIdx = dir === 'next'
+              ? (currentIdx + 1) % hotspots.length
+              : (currentIdx - 1 + hotspots.length) % hotspots.length;
+            handleSelectRegion(hotspots[nextIdx]);
+          }}
+        />
       </div>
 
       {/* Mobile bottom navigation */}
